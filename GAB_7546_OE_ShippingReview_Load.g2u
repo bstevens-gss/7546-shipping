@@ -100,6 +100,11 @@ Gui.frmShip.lblSo.Anchor(9)
 Gui.frmShip.lblSo.BorderStyle(0)
 Gui.frmShip.lblStatus.Create(Label,"Loading Shipments....",False,1935,255,0,1500,165,True,0,"Arial",8,-2147483633,0,0)
 Gui.frmShip.lblStatus.BorderStyle(0)
+Gui.frmShip.lblCtNotice.Create(Label,"",False,6400,360,0,8025,1180,True,0,"Arial",9,0,0,0)
+Gui.frmShip.lblCtNotice.BorderStyle(0)
+Gui.frmShip.lblCtNotice.BackColor(13697023)
+Gui.frmShip.lblCtNotice.Zorder(0)
+Gui.frmShip.lblCtNotice.Event(Click,Click_CtNotice)
 Gui.frmShip.pbStatus.Create(ProgressBar)
 Gui.frmShip.pbStatus.Size(2430,240)
 Gui.frmShip.pbStatus.Position(1500,390)
@@ -554,19 +559,72 @@ Gui.frmCt..ControlBox(True)
 Gui.frmCt..Moveable(True)
 Gui.frmCt..ShowInTaskBar(True)
 Gui.frmCt..TitleBar(True)
-Gui.frmCt.lblCt.Create(Label,"Check the pallet count and weight. More than 12 pallets is a full truck and can be sent before the load is picked. Press Enter in a cell you change, then Send.",True,17600,400,0,120,60,True,0,"Arial",9,-2147483633,0,0)
+Gui.frmCt.lblCt.Create(Label,"Type the pallet count and weight in the boxes. Tab out of the pallet box and the full truck flag updates. More than 12 pallets is a full truck.",True,17600,360,0,120,40,True,0,"Arial",9,-2147483633,0,0)
 Gui.frmCt.lblCt.BorderStyle(0)
+Gui.frmCt.lblCtPallets.Create(Label,"Pallets",True,900,300,0,120,460,True,0,"Arial",9,-2147483633,0,0)
+Gui.frmCt.lblCtPallets.BorderStyle(0)
+Gui.frmCt.txtCtPallets.Create(TextBox,"",True,1500,340,0,1050,440,True,0,"Arial",11,14745599,1)
+Gui.frmCt.txtCtPallets.MaxLength(8)
+Gui.frmCt.txtCtPallets.Locked(False)
+Gui.frmCt.txtCtPallets.Enabled(True)
+Gui.frmCt.txtCtPallets.TabIndex(1)
+Gui.frmCt.txtCtPallets.TabStop(True)
+Gui.frmCt.txtCtPallets.Event(GotFocus,txtCtPallets_Select)
+Gui.frmCt.txtCtPallets.Event(MouseUp,txtCtPallets_Select)
+Gui.frmCt.txtCtPallets.Event(Change,txtCtPallets_Change)
+Gui.frmCt.txtCtPallets.Event(KeyPressEnter,txtCtPallets_Next)
+Gui.frmCt.lblCtWeight.Create(Label,"Weight",True,900,300,0,2800,460,True,0,"Arial",9,-2147483633,0,0)
+Gui.frmCt.lblCtWeight.BorderStyle(0)
+Gui.frmCt.txtCtWeight.Create(TextBox,"",True,1800,340,0,3700,440,True,0,"Arial",11,14745599,1)
+Gui.frmCt.txtCtWeight.MaxLength(12)
+Gui.frmCt.txtCtWeight.Locked(False)
+Gui.frmCt.txtCtWeight.Enabled(True)
+Gui.frmCt.txtCtWeight.TabIndex(2)
+Gui.frmCt.txtCtWeight.TabStop(True)
+Gui.frmCt.txtCtWeight.Event(GotFocus,txtCtWeight_Select)
+Gui.frmCt.txtCtWeight.Event(MouseUp,txtCtWeight_Select)
+Gui.frmCt.txtCtWeight.Event(Change,txtCtWeight_Change)
+Gui.frmCt.txtCtWeight.Event(KeyPressEnter,txtCtWeight_Next)
+Gui.frmCt.timerCtBox.Create(Timer)
+Gui.frmCt.timerCtBox.Interval(200)
+Gui.frmCt.timerCtBox.Event(Timer,timerCtBox_Timer)
+Gui.frmCt.timerCtBox.Enabled(False)
+Gui.frmCt.lblCtFlag.Create(Label,"Flag",True,600,300,0,5750,460,True,0,"Arial",9,-2147483633,0,0)
+Gui.frmCt.lblCtFlag.BorderStyle(0)
+Gui.frmCt.lblCtMode.Create(Label,"LTL",True,900,340,0,6400,450,True,0,"Arial",14,-2147483633,0,0)
+Gui.frmCt.lblCtMode.BorderStyle(0)
+Gui.frmCt.lblCtFrom.Create(Label,"Ship from",True,1100,300,0,7500,460,True,0,"Arial",9,-2147483633,0,0)
+Gui.frmCt.lblCtFrom.BorderStyle(0)
+Gui.frmCt.lblCtHot.Create(Label,"",True,5800,340,0,11600,440,True,0,"Arial",9,-2147483633,0,0)
+Gui.frmCt.lblCtHot.BorderStyle(0)
+Gui.frmCt.lblCtHot.Visible(False)
+Gui.frmCt.cboCtFrom.Create(ComboBox)
+Gui.frmCt.cboCtFrom.Enabled(True)
+Gui.frmCt.cboCtFrom.Visible(True)
+Gui.frmCt.cboCtFrom.Size(2800,340)
+Gui.frmCt.cboCtFrom.Position(8600,440)
+Gui.frmCt.cboCtFrom.FontName("Arial")
+Gui.frmCt.cboCtFrom.FontSize(11)
+Gui.frmCt.cboCtFrom.TabIndex(3)
+Gui.frmCt.cboCtFrom.TabStop(True)
+Gui.frmCt.cboCtFrom.Event(GotFocus,cboCtFrom_Select)
+Gui.frmCt.cboCtFrom.Event(Change,cboCtFrom_Change)
+Gui.frmCt.cboCtFrom.Event(DropDownClosed,cboCtFrom_Change)
 Gui.frmCt.GsGCCt.Create(GsGridControl)
-Gui.frmCt.GsGCCt.Size(17600,3600)
-Gui.frmCt.GsGCCt.Position(120,500)
+Gui.frmCt.GsGCCt.Size(17600,3100)
+Gui.frmCt.GsGCCt.Position(120,900)
 Gui.frmCt.GsGCCt.Anchor(15)
 Gui.frmCt.GsGCCt.Enabled(True)
 Gui.frmCt.GsGCCt.Visible(True)
+Gui.frmCt.GsGCCt.TabStop(False)
+Gui.frmCt.GsGCCt.Event(CellValueChanged,GsGCCt_CellValueChanged)
 Gui.frmCt.cmdCtSend.Create(Button)
 Gui.frmCt.cmdCtSend.Size(2200,450)
 Gui.frmCt.cmdCtSend.Position(12800,4300)
 Gui.frmCt.cmdCtSend.Anchor(10)
 Gui.frmCt.cmdCtSend.Caption("Send")
+Gui.frmCt.cmdCtSend.TabIndex(4)
+Gui.frmCt.cmdCtSend.TabStop(True)
 Gui.frmCt.cmdCtSend.Event(Click,Click_CtSend)
 Gui.frmCt.cmdCtSend.Enabled(True)
 Gui.frmCt.cmdCtSend.Visible(True)
@@ -577,11 +635,71 @@ Gui.frmCt.cmdCtCancel.Size(2200,450)
 Gui.frmCt.cmdCtCancel.Position(15200,4300)
 Gui.frmCt.cmdCtCancel.Anchor(10)
 Gui.frmCt.cmdCtCancel.Caption("Cancel")
+Gui.frmCt.cmdCtCancel.TabIndex(5)
+Gui.frmCt.cmdCtCancel.TabStop(True)
 Gui.frmCt.cmdCtCancel.Event(Click,Click_CtCancel)
 Gui.frmCt.cmdCtCancel.Enabled(True)
 Gui.frmCt.cmdCtCancel.Visible(True)
 Gui.frmCt.cmdCtCancel.FontName("Tahoma")
 Gui.frmCt.cmdCtCancel.FontSize(8.25)
+'7546 TMS Integration. Control Tower is the first system.
+Gui.frmTms..Create(BaseForm)
+Gui.frmTms..Caption("TMS Integration")
+Gui.frmTms..Size(16000,5200)
+Gui.frmTms..Position(0,0)
+Gui.frmTms..BackColor(-2147483633)
+Gui.frmTms..MaxButton(True)
+Gui.frmTms..MinButton(False)
+Gui.frmTms..MousePointer(0)
+Gui.frmTms..Event(UnLoad,frmTms_UnLoad)
+Gui.frmTms..Sizeable(True)
+Gui.frmTms..MinX(10000)
+Gui.frmTms..MinY(3600)
+Gui.frmTms..AlwaysOnTop(False)
+Gui.frmTms..FontName("Tahoma")
+Gui.frmTms..FontSize(8.25)
+Gui.frmTms..ControlBox(True)
+Gui.frmTms..Moveable(True)
+Gui.frmTms..ShowInTaskBar(True)
+Gui.frmTms..TitleBar(True)
+Gui.frmTms.lblTms.Create(Label,"Control Tower is the first system. Pick Environment and Active from the lists, press Enter in cells you change, then Save. Close the shipping screen and open it again before Send or Sync.",True,15600,500,0,120,40,True,0,"Arial",9,-2147483633,0,0)
+Gui.frmTms.lblTms.BorderStyle(0)
+Gui.frmTms.GsGCTms.Create(GsGridControl)
+Gui.frmTms.GsGCTms.Size(15600,3400)
+Gui.frmTms.GsGCTms.Position(120,560)
+Gui.frmTms.GsGCTms.Anchor(15)
+Gui.frmTms.GsGCTms.Enabled(True)
+Gui.frmTms.GsGCTms.Visible(True)
+Gui.frmTms.cmdTmsAdd.Create(Button)
+Gui.frmTms.cmdTmsAdd.Size(1800,450)
+Gui.frmTms.cmdTmsAdd.Position(9000,4200)
+Gui.frmTms.cmdTmsAdd.Anchor(10)
+Gui.frmTms.cmdTmsAdd.Caption("Add")
+Gui.frmTms.cmdTmsAdd.Event(Click,Click_TmsAdd)
+Gui.frmTms.cmdTmsAdd.Enabled(True)
+Gui.frmTms.cmdTmsAdd.Visible(True)
+Gui.frmTms.cmdTmsAdd.FontName("Tahoma")
+Gui.frmTms.cmdTmsAdd.FontSize(8.25)
+Gui.frmTms.cmdTmsSave.Create(Button)
+Gui.frmTms.cmdTmsSave.Size(1800,450)
+Gui.frmTms.cmdTmsSave.Position(11000,4200)
+Gui.frmTms.cmdTmsSave.Anchor(10)
+Gui.frmTms.cmdTmsSave.Caption("Save")
+Gui.frmTms.cmdTmsSave.Event(Click,Click_TmsSave)
+Gui.frmTms.cmdTmsSave.Enabled(True)
+Gui.frmTms.cmdTmsSave.Visible(True)
+Gui.frmTms.cmdTmsSave.FontName("Tahoma")
+Gui.frmTms.cmdTmsSave.FontSize(8.25)
+Gui.frmTms.cmdTmsClose.Create(Button)
+Gui.frmTms.cmdTmsClose.Size(1800,450)
+Gui.frmTms.cmdTmsClose.Position(13000,4200)
+Gui.frmTms.cmdTmsClose.Anchor(10)
+Gui.frmTms.cmdTmsClose.Caption("Close")
+Gui.frmTms.cmdTmsClose.Event(Click,Click_TmsClose)
+Gui.frmTms.cmdTmsClose.Enabled(True)
+Gui.frmTms.cmdTmsClose.Visible(True)
+Gui.frmTms.cmdTmsClose.FontName("Tahoma")
+Gui.frmTms.cmdTmsClose.FontSize(8.25)
 Program.Sub.ScreenSU.End
 
 Program.Sub.Preflight.Start
@@ -620,6 +738,9 @@ Program.Sub.Preflight.Start
 	V.Global.b5055.Declare(Boolean,False)
 	'7546 11/11/2026: Control Tower send and sync. Declared before the Load menu is built.
 	V.Global.bCtCompany.Declare(Boolean,False)
+	V.Global.bCtActive.Declare(Boolean,False)
+	V.Global.bCtLive.Declare(Boolean,False)
+	V.Global.sCtTmsBound.Declare(String,"")
 	V.Global.bCtContact.Declare(Boolean,False)
 	V.Global.bCtOk.Declare(Boolean,False)
 	V.Global.bCtSend.Declare(Boolean,False)
@@ -635,9 +756,21 @@ Program.Sub.Preflight.Start
 	V.Global.sCtCode.Declare(String,"")
 	V.Global.sCtBody.Declare(String,"")
 	V.Global.sCtToken.Declare(String,"")
+	V.Global.sCtClient.Declare(String,"")
+	V.Global.sCtSecret.Declare(String,"")
+	V.Global.sCtPlain.Declare(String,"")
+	V.Global.sCtSealed.Declare(String,"")
+	V.Global.bCtSealOk.Declare(Boolean,False)
+	V.Global.bCtWide.Declare(Boolean,False)
+	V.Global.sCtAuth.Declare(String,"")
+	V.Global.sCtAud.Declare(String,"")
 	V.Global.dCtExpire.Declare(Date)
 	F.Intrinsic.Date.DateSerial(1900,1,1,V.Global.dCtExpire)
 	V.Global.sCtHost.Declare(String,"")
+	V.Global.sCtEventSeq.Declare(String,"")
+	V.Global.sCtEventList.Declare(String,"")
+	V.Global.sCtEventPlain.Declare(String,"")
+	V.Global.bCtEventLive.Declare(Boolean,False)
 	V.Global.sCtAudNote.Declare(String,"")
 	V.Global.sCtJoined.Declare(String,"")
 	V.Global.sCtLoad.Declare(String,"")
@@ -660,6 +793,9 @@ Program.Sub.Preflight.Start
 	V.Global.sCtDEmail.Declare(String,"")
 	V.Global.sCtId.Declare(String,"")
 	V.Global.sCtGridBound.Declare(String,"")
+	V.Global.sCtFromList.Declare(String,"")
+	V.Global.bCtBoxBusy.Declare(Boolean,False)
+	V.Global.bCtGridWrite.Declare(Boolean,False)
 	V.Global.bCarrierPalletLab.Declare(Boolean,False)
 	V.Global.bLpnCartonBound.Declare(Boolean,False)
 	V.Global.bLpnPalletBound.Declare(Boolean,False)
@@ -769,8 +905,7 @@ Program.Sub.Main.Start
 	F.Intrinsic.Control.CallSub(CloseSharedDictionaries)
 	F.Intrinsic.Control.CallSub(Deserialize)
 	F.Intrinsic.Control.CallSub(ApplyCanonicalColumnContract)
-	
-	F.Intrinsic.Control.UnBlockEvents
+	F.Intrinsic.Control.CallSub(Ct_EventWatch)
 	
 	Gui.frmShip.lblStatus.Visible(False)
 	gui.frmShip.tabShip.Enabled(True)
@@ -1074,13 +1209,17 @@ Program.Sub.SetContextMenus.Start
 			Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"RefreshLoad","Click_Refresh_Load")
 			Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"ApplyShipDate",0,"Apply ship date to paperwork")
 			Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"ApplyShipDate","Click_ApplyShipDate")
-			'7546 11/11/2026: Control Tower send and sync. PLA and UDF only.
-			F.Intrinsic.Control.CallSub(Ct_CompanyOk)
-			F.Intrinsic.Control.If(V.Global.bCtCompany,=,True)
+			'7546 TMS Integration is available in every company. Send, Sync, and Cancel require an active Control Tower row.
+			Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"TmsIntegration",0,"TMS Integration")
+			Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"TmsIntegration","Click_TmsOpen")
+			F.Intrinsic.Control.CallSub(Ct_TmsActive)
+			F.Intrinsic.Control.If(V.Global.bCtActive,=,True)
 				Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"SendControlTower",0,"Send to Control Tower")
 				Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"SendControlTower","Click_Send_ControlTower")
-				Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"SyncControlTower",0,"Sync load status")
+				Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"SyncControlTower",0,"Sync Load Status with Control Tower")
 				Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"SyncControlTower","Click_Sync_ControlTower")
+				Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"CancelControlTower",0,"Cancel in Control Tower")
+				Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"CancelControlTower","Click_Cancel_ControlTower")
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
 		Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"Export","ExportGrids")
@@ -1253,6 +1392,7 @@ Program.Sub.cmdRefresh_Click.Start
 	F.Intrinsic.Control.CallSub(txtAutoRef_LostFocus)
 	F.Intrinsic.Control.CallSub(Deserialize)
 	F.Intrinsic.Control.CallSub(ApplyCanonicalColumnContract)
+	F.Intrinsic.Control.CallSub(Ct_EventWatch)
 	
 	Gui.frmShip.lblStatus.Visible(False)
 
@@ -1281,6 +1421,7 @@ Program.Sub.Click_Refresh_Load.Start
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.CallSub(ApplyCanonicalColumnContract)
 	Gui.frmShip.lblStatus.Visible(False)
+	F.Intrinsic.Control.CallSub(Ct_EventWatch)
 
 	F.Intrinsic.Control.Catch
 		F.Intrinsic.Control.UnBlockEvents
@@ -4020,7 +4161,9 @@ Program.Sub.GsGCAllShip_RowCellClick.Start
 			F.Intrinsic.Control.If(V.Global.bShip)				
 				Gui.frmShip.[V.Args.ControlName].GetCellValueByColumnName(V.Local.sGV,"ORDER_NO",V.Args.RowIndex,V.Local.sOrderNo)
 				Gui.frmShip.[V.Args.ControlName].GetCellValueByColumnName(V.Local.sGV,"FLAG_USE_MQD",V.Args.RowIndex,V.Local.sShipSchd)
-				F.Intrinsic.Control.CallSub(PrintPickList,"OrderNo",V.Local.sOrderNo,"ShipSchd",V.Local.sShipSchd,"LoadNo","0")
+				'12/17/26 BS - Pass OrderLine for Report 95 (Open Orders / Past Due share this handler)
+				Gui.frmShip.[V.Args.ControlName].GetCellValueByColumnName(V.Local.sGV,"ORDER_LINE",V.Args.RowIndex,V.Local.sOrderLine)
+				F.Intrinsic.Control.CallSub(PrintPickList,"OrderNo",V.Local.sOrderNo,"OrderLine",V.Local.sOrderLine,"ShipSchd",V.Local.sShipSchd,"LoadNo","0")
 				Function.Intrinsic.Control.If(v.Args.bPrinted,=,True)
 					Gui.frmShip.[V.Args.ControlName].SetCellValueByColumnName(V.Local.sGV,"PICKLIST",V.Args.RowIndex,"RePrint")
 					F.Intrinsic.Control.CallSub(UpdatePrintFlag,"Order",V.Local.sOrderNo,"Load","0")
@@ -10504,9 +10647,8 @@ Function.Intrinsic.Control.If(v.Local.sSel,<>,"***NORETURN***")
 				f.Data.Datatable.Close("dtloadShipv")
 				f.Data.DataView.Close("dtLoad","dvloadShip")
 				Function.Intrinsic.Control.UnBlockEvents
-				F.Intrinsic.Control.If(V.Screen.frmShip!chkdisablerefresh.Value,=,0)
-					F.Intrinsic.Control.CallSub(cmdrefresh_click)					
-				F.Intrinsic.Control.EndIf
+				'-- Ship Load always reloads. Disable Grid Refresh applies only when returning from a packing list.
+				F.Intrinsic.Control.CallSub(cmdrefresh_click)
 				f.Intrinsic.Control.ExitSub
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
@@ -10651,9 +10793,8 @@ f.Data.Datatable.Close("dtloadShip")
 f.Data.DataView.Close("dtLoad","dvloadShip")
 f.Data.Datatable.Close("dtloadship0")
 Function.Intrinsic.Control.UnBlockEvents
-F.Intrinsic.Control.If(V.Screen.frmShip!chkdisablerefresh.Value,=,0)
-	F.Intrinsic.Control.CallSub(cmdrefresh_click)					
-F.Intrinsic.Control.EndIf
+'-- Ship Load always reloads. Disable Grid Refresh applies only when returning from a packing list.
+F.Intrinsic.Control.CallSub(cmdrefresh_click)
 f.Intrinsic.Control.ExitSub
 Function.Intrinsic.Control.Catch
 	F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",v.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
@@ -13987,18 +14128,9 @@ F.Intrinsic.Control.If(V.Ambient.ErrorNumber,<>,0)
 F.Intrinsic.Control.EndIf
 Program.Sub.SyncCarrierFromLoad.End
 
-'7546 11/11/2026: Control Tower send and sync for PLA and UDF.
-'Webhooks, cancel, and printing the Control Tower ID on the pallet tag are not in this pass.
+'7546 TMS Integration is available in every company. An active Control Tower row turns on Send, Sync, and Cancel.
 Program.Sub.Ct_CompanyOk.Start
-	V.Local.sCo.Declare(String)
-	V.Global.bCtCompany.Set(False)
-	V.Local.sCo.Set(V.Caller.CompanyCode.UCase)
-	F.Intrinsic.Control.If(V.Local.sCo,=,"PLA")
-		V.Global.bCtCompany.Set(True)
-	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Local.sCo,=,"UDF")
-		V.Global.bCtCompany.Set(True)
-	F.Intrinsic.Control.EndIf
+	V.Global.bCtCompany.Set(True)
 Program.Sub.Ct_CompanyOk.End
 
 Program.Sub.Ct_Clean.Start
@@ -14049,6 +14181,11 @@ Program.Sub.Ct_FindContact.Start
 	V.Local.sOne.Declare(String)
 	V.Local.sMark.Declare(String)
 	V.Local.i.Declare(Long)
+	V.Local.iPos.Declare(Long)
+	V.Local.iStart.Declare(Long)
+	V.Local.iLen.Declare(Long)
+	V.Local.sBar.Declare(String)
+	V.Local.sRest.Declare(String)
 	V.Local.bExists.Declare(Boolean,False)
 	V.Local.bFound.Declare(Boolean,False)
 	V.Global.bCtContact.Set(False)
@@ -14058,10 +14195,19 @@ Program.Sub.Ct_FindContact.Start
 	V.Global.sCtEmail.Set("")
 	V.Local.sCode.Set(V.Args.sCode.UCase)
 	F.Intrinsic.String.Trim(V.Local.sCode,V.Local.sCode)
-	F.Intrinsic.String.Build("{0}ControlTower.locations.txt",V.Ambient.ScriptPath,V.Local.sPath)
+	F.Intrinsic.String.Right(V.Ambient.ScriptPath,1,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,=,"\")
+		F.Intrinsic.String.Build("{0}ControlTower.locations.txt",V.Ambient.ScriptPath,V.Local.sPath)
+	F.Intrinsic.Control.Else
+		F.Intrinsic.Control.If(V.Local.sMark,=,"/")
+			F.Intrinsic.String.Build("{0}ControlTower.locations.txt",V.Ambient.ScriptPath,V.Local.sPath)
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.Build("{0}\ControlTower.locations.txt",V.Ambient.ScriptPath,V.Local.sPath)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
 	F.Intrinsic.File.Exists(V.Local.sPath,V.Local.bExists)
 	F.Intrinsic.Control.If(V.Local.bExists,=,False)
-		V.Global.sCtMessage.Set("Save ControlTower.locations.txt next to this script. Each line is the location code, first name, last name, phone, and email, separated by |. Origin codes are L, D, and E. The destination code is the Walmart ship-to. A sample file with that layout is ControlTower.locations.sample.txt.")
+		V.Global.sCtMessage.Set("Save ControlTower.locations.txt next to this script. Each line is the location code, first name, last name, phone, and email, separated by |. Origin codes are L, D, and E. The destination contact code is Walmart. A sample file with that layout is ControlTower.locations.sample.txt.")
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.File.File2String(V.Local.sPath,V.Local.sFile)
@@ -14070,34 +14216,58 @@ Program.Sub.Ct_FindContact.Start
 		V.Global.sCtMessage.Set("ControlTower.locations.txt is empty. Add one line per location: code, first name, last name, phone, and email, separated by |.")
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
-	F.Intrinsic.String.Split(V.Local.sFile,V.Ambient.Newline,V.Local.sLines)
-	F.Intrinsic.Control.For(V.Local.i,0,V.Local.sLines.UBound)
-		F.Intrinsic.Control.If(V.Local.bFound,=,False)
-			V.Local.sLine.Set(V.Local.sLines(V.Local.i).Trim)
-			F.Intrinsic.Control.If(V.Local.sLine,<>,"")
-				F.Intrinsic.String.Left(V.Local.sLine,1,V.Local.sMark)
-				F.Intrinsic.Control.If(V.Local.sMark,<>,"#")
-					F.Intrinsic.String.Split(V.Local.sLine,"|",V.Local.sParts)
-					F.Intrinsic.Control.If(V.Local.sParts.UBound,>=,3)
-						V.Local.sOne.Set(V.Local.sParts(0).Trim.UCase)
-						F.Intrinsic.Control.If(V.Local.sOne,=,V.Local.sCode)
-							V.Global.sCtFirst.Set(V.Local.sParts(1).Trim)
-							V.Global.sCtLast.Set(V.Local.sParts(2).Trim)
-							V.Global.sCtPhone.Set(V.Local.sParts(3).Trim)
-							V.Global.sCtEmail.Set("")
-							F.Intrinsic.Control.If(V.Local.sParts.UBound,>=,4)
-								V.Global.sCtEmail.Set(V.Local.sParts(4).Trim)
-							F.Intrinsic.Control.EndIf
-							V.Local.bFound.Set(True)
-							V.Global.bCtContact.Set(True)
-						F.Intrinsic.Control.EndIf
-					F.Intrinsic.Control.EndIf
-				F.Intrinsic.Control.EndIf
-			F.Intrinsic.Control.EndIf
+	V.Local.sBar.Set("|")
+	F.Intrinsic.String.Concat(V.Local.sCode,V.Local.sBar,V.Local.sMark)
+	V.Local.sOne.Set(V.Local.sFile.UCase)
+	F.Intrinsic.String.IsInString(V.Local.sOne,V.Local.sMark,False,V.Local.bFound)
+	F.Intrinsic.Control.If(V.Local.bFound,=,True)
+		F.Intrinsic.String.InStr(V.Local.sOne,V.Local.sMark,1,V.Local.iPos)
+		F.Intrinsic.Math.Sub(V.Local.sFile.Length,V.Local.iPos,V.Local.iLen)
+		F.Intrinsic.Math.Add(V.Local.iLen,1,V.Local.iLen)
+		F.Intrinsic.String.Mid(V.Local.sFile,V.Local.iPos,V.Local.iLen,V.Local.sRest)
+		F.Intrinsic.String.Right(V.Ambient.Newline,1,V.Local.sOne)
+		F.Intrinsic.String.InStr(V.Local.sRest,V.Local.sOne,1,V.Local.iPos)
+		F.Intrinsic.Control.If(V.Local.iPos,>,1)
+			F.Intrinsic.Math.Sub(V.Local.iPos,1,V.Local.iLen)
+			F.Intrinsic.String.Left(V.Local.sRest,V.Local.iLen,V.Local.sLine)
+		F.Intrinsic.Control.Else
+			V.Local.sLine.Set(V.Local.sRest.Trim)
 		F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.Next(V.Local.i)
+		V.Local.sBar.Set("|")
+		F.Intrinsic.String.InStr(V.Local.sLine,V.Local.sBar,1,V.Local.iPos)
+		F.Intrinsic.Math.Add(V.Local.iPos,1,V.Local.iStart)
+		F.Intrinsic.Math.Sub(V.Local.sLine.Length,V.Local.iPos,V.Local.iLen)
+		F.Intrinsic.String.Mid(V.Local.sLine,V.Local.iStart,V.Local.iLen,V.Local.sRest)
+		F.Intrinsic.String.InStr(V.Local.sRest,V.Local.sBar,1,V.Local.iPos)
+		F.Intrinsic.Math.Sub(V.Local.iPos,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sRest,V.Local.iLen,V.Global.sCtFirst)
+		F.Intrinsic.Math.Add(V.Local.iPos,1,V.Local.iStart)
+		F.Intrinsic.Math.Sub(V.Local.sRest.Length,V.Local.iPos,V.Local.iLen)
+		F.Intrinsic.String.Mid(V.Local.sRest,V.Local.iStart,V.Local.iLen,V.Local.sRest)
+		F.Intrinsic.String.InStr(V.Local.sRest,V.Local.sBar,1,V.Local.iPos)
+		F.Intrinsic.Math.Sub(V.Local.iPos,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sRest,V.Local.iLen,V.Global.sCtLast)
+		F.Intrinsic.Math.Add(V.Local.iPos,1,V.Local.iStart)
+		F.Intrinsic.Math.Sub(V.Local.sRest.Length,V.Local.iPos,V.Local.iLen)
+		F.Intrinsic.String.Mid(V.Local.sRest,V.Local.iStart,V.Local.iLen,V.Local.sRest)
+		F.Intrinsic.String.InStr(V.Local.sRest,V.Local.sBar,1,V.Local.iPos)
+		F.Intrinsic.Math.Sub(V.Local.iPos,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sRest,V.Local.iLen,V.Global.sCtPhone)
+		F.Intrinsic.Math.Add(V.Local.iPos,1,V.Local.iStart)
+		F.Intrinsic.Math.Sub(V.Local.sRest.Length,V.Local.iPos,V.Local.iLen)
+		F.Intrinsic.String.Mid(V.Local.sRest,V.Local.iStart,V.Local.iLen,V.Global.sCtEmail)
+		V.Global.sCtFirst.Set(V.Global.sCtFirst.Trim)
+		V.Global.sCtLast.Set(V.Global.sCtLast.Trim)
+		V.Global.sCtPhone.Set(V.Global.sCtPhone.Trim)
+		V.Global.sCtEmail.Set(V.Global.sCtEmail.Trim)
+		V.Global.bCtContact.Set(True)
+	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.If(V.Global.bCtContact,=,False)
-		F.Intrinsic.String.Build("Add a line to ControlTower.locations.txt for location {0}. The line is code, first name, last name, phone, and email, separated by |.",V.Local.sCode,V.Global.sCtMessage)
+		F.Intrinsic.Control.If(V.Local.sCode,=,"WALMART")
+			F.Intrinsic.String.Build("Add a Walmart line to {0}. The line is Walmart, first name, last name, phone, and email, separated by |.",V.Local.sPath,V.Global.sCtMessage)
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.Build("Add a line to ControlTower.locations.txt for location {0}. The line is code, first name, last name, phone, and email, separated by |.",V.Local.sCode,V.Global.sCtMessage)
+		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.Label("Ct_FindContact_Err")
@@ -14109,9 +14279,12 @@ Program.Sub.Ct_JsonGet.Start
 	F.Intrinsic.Control.SetErrorHandler("Ct_JsonGet_Err")
 	F.Intrinsic.Control.ClearErrors
 	V.Local.sPath.Declare(String)
+	V.Local.sNext.Declare(String)
+	V.Local.q.Declare(String)
 	V.Local.bHas.Declare(Boolean,False)
 	V.Global.sCtJson.Set("")
 	V.Local.sPath.Set(V.Args.sPath)
+	V.Local.q.Set(V.Ambient.DblQuote)
 	F.Intrinsic.Control.If(V.Global.sCtBody.Trim,<>,"")
 		F.Communication.JSON.Reset
 		F.Communication.JSON.Input(V.Global.sCtBody)
@@ -14119,6 +14292,10 @@ Program.Sub.Ct_JsonGet.Start
 		F.Intrinsic.Control.If(V.Local.bHas,=,True)
 			F.Communication.JSON.SetProperty("XPath",V.Local.sPath)
 			F.Communication.JSON.ReadProperty("XText",V.Global.sCtJson)
+			F.Intrinsic.String.Replace(V.Global.sCtJson,V.Local.q,"",V.Local.sNext)
+			V.Global.sCtJson.Set(V.Local.sNext)
+			F.Intrinsic.String.Trim(V.Global.sCtJson,V.Local.sNext)
+			V.Global.sCtJson.Set(V.Local.sNext)
 		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.ExitSub
@@ -14147,6 +14324,981 @@ Program.Sub.Ct_ShortBody.Start
 		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
 Program.Sub.Ct_ShortBody.End
+
+Program.Sub.Ct_TmsActive.Start
+	F.Intrinsic.Control.SetErrorHandler("Ct_TmsActive_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String)
+	V.Local.sSQL.Declare(String)
+	V.Local.sEnv.Declare(String)
+	V.Local.bExists.Declare(Boolean,False)
+	V.Global.bCtActive.Set(False)
+	V.Global.bCtLive.Set(False)
+	V.Global.sCtClient.Set("")
+	V.Global.sCtSecret.Set("")
+	V.Global.sCtAuth.Set("")
+	V.Global.sCtHost.Set("")
+	V.Global.sCtAud.Set("")
+	F.ODBC.Connection!con.TableExists("GCG_7546_TMS",V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,False)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.DataTable.dtCtTmsOn.Exists,=,True)
+		F.Data.DataTable.Close("dtCtTmsOn")
+	F.Intrinsic.Control.EndIf
+	V.Local.sSQL.Set("SELECT TOP 1 RTRIM(ENVIRONMENT) AS ENVIRONMENT, RTRIM(API_HOST) AS API_HOST, RTRIM(AUTH_URL) AS AUTH_URL, RTRIM(CLIENT_ID) AS CLIENT_ID, RTRIM(CLIENT_SECRET) AS CLIENT_SECRET, RTRIM(HMAC_SECRET) AS HMAC_SECRET, RTRIM(AUDIENCE) AS AUDIENCE FROM GCG_7546_TMS WHERE TMS_CODE = 'CT' AND RTRIM(ACTIVE) = 'Y'")
+	F.Data.DataTable.CreateFromSQL("dtCtTmsOn","con",V.Local.sSQL,True)
+	F.Intrinsic.Control.If(V.DataTable.dtCtTmsOn.RowCount,<,1)
+		F.Data.DataTable.Close("dtCtTmsOn")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.sCtHost.Set(V.DataTable.dtCtTmsOn(0).API_HOST!FieldValTrim)
+	V.Global.sCtAuth.Set(V.DataTable.dtCtTmsOn(0).AUTH_URL!FieldValTrim)
+	V.Global.sCtClient.Set(V.DataTable.dtCtTmsOn(0).CLIENT_ID!FieldValTrim)
+	V.Global.sCtSecret.Set(V.DataTable.dtCtTmsOn(0).CLIENT_SECRET!FieldValTrim)
+	V.Global.sCtSealed.Set(V.Global.sCtClient)
+	F.Intrinsic.Control.CallSub(Ct_TmsReveal)
+	V.Global.sCtClient.Set(V.Global.sCtPlain)
+	V.Global.sCtSealed.Set(V.Global.sCtSecret)
+	F.Intrinsic.Control.CallSub(Ct_TmsReveal)
+	V.Global.sCtSecret.Set(V.Global.sCtPlain)
+	V.Global.sCtPlain.Set("")
+	V.Global.sCtSealed.Set("")
+	V.Global.sCtAud.Set(V.DataTable.dtCtTmsOn(0).AUDIENCE!FieldValTrim)
+	V.Local.sEnv.Set(V.DataTable.dtCtTmsOn(0).ENVIRONMENT!FieldValTrim)
+	F.Data.DataTable.Close("dtCtTmsOn")
+	F.Intrinsic.Control.If(V.Global.sCtHost.Trim,=,"")
+		V.Global.sCtClient.Set("")
+		V.Global.sCtSecret.Set("")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtClient.Trim,=,"")
+		V.Global.sCtSecret.Set("")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtSecret.Trim,=,"")
+		V.Global.sCtClient.Set("")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.bCtActive.Set(True)
+	F.Intrinsic.Control.If(V.Local.sEnv.UCase,=,"LIVE")
+		V.Global.bCtLive.Set(True)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_TmsActive_Err")
+	V.Global.bCtActive.Set(False)
+	V.Global.sCtClient.Set("")
+	V.Global.sCtSecret.Set("")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_TmsActive.End
+
+Program.Sub.Ct_TmsRead.Start
+	F.Intrinsic.Control.CallSub(Ct_TmsActive)
+	F.Intrinsic.Control.If(V.Global.bCtActive,=,False)
+		V.Global.sCtMessage.Set("Set up TMS Integration and mark Control Tower active before using it.")
+	F.Intrinsic.Control.EndIf
+Program.Sub.Ct_TmsRead.End
+
+Program.Sub.Ct_TmsWiden.Start
+	F.Intrinsic.Control.SetErrorHandler("Ct_TmsWiden_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sSQL.Declare(String)
+	V.Global.bCtWide.Set(False)
+	V.Local.sSQL.Set("ALTER TABLE GCG_7546_TMS MODIFY CLIENT_ID CHAR(254)")
+	F.ODBC.Connection!con.Execute(V.Local.sSQL)
+	V.Local.sSQL.Set("ALTER TABLE GCG_7546_TMS MODIFY CLIENT_SECRET CHAR(254)")
+	F.ODBC.Connection!con.Execute(V.Local.sSQL)
+	V.Local.sSQL.Set("ALTER TABLE GCG_7546_TMS MODIFY HMAC_SECRET CHAR(254)")
+	F.ODBC.Connection!con.Execute(V.Local.sSQL)
+	V.Global.bCtWide.Set(True)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_TmsWiden_Err")
+	V.Global.bCtWide.Set(False)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_TmsWiden.End
+
+Program.Sub.Ct_TmsSeal.Start
+	F.Intrinsic.Control.SetErrorHandler("Ct_TmsSeal_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sPad.Declare(String)
+	V.Local.sHex.Declare(String)
+	V.Local.ba.Declare(ByteArray)
+	V.Global.bCtSealOk.Set(True)
+	V.Global.sCtSealed.Set("")
+	F.Intrinsic.Control.If(V.Global.sCtPlain.Trim,=,"")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0} ",V.Global.sCtPlain,V.Local.sPad)
+	F.Global.Encryption.Encrypt(V.Local.sPad,V.Local.ba)
+	F.Intrinsic.String.ConvertBA2Hex(V.Local.ba,V.Local.sHex)
+	F.Intrinsic.String.Build("ENC:{0}",V.Local.sHex,V.Global.sCtSealed)
+	V.Local.sPad.Set("")
+	V.Local.sHex.Set("")
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_TmsSeal_Err")
+	V.Global.bCtSealOk.Set(False)
+	V.Global.sCtSealed.Set("")
+	V.Local.sPad.Set("")
+	V.Local.sHex.Set("")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_TmsSeal.End
+
+Program.Sub.Ct_TmsReveal.Start
+	F.Intrinsic.Control.SetErrorHandler("Ct_TmsReveal_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sMark.Declare(String)
+	V.Local.sHex.Declare(String)
+	V.Local.iLen.Declare(Long)
+	V.Local.ba.Declare(ByteArray)
+	F.Intrinsic.Control.If(V.Global.sCtSealed.Trim,=,"")
+		V.Global.sCtPlain.Set("")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Left(V.Global.sCtSealed,4,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,<>,"ENC:")
+		V.Global.sCtPlain.Set(V.Global.sCtSealed)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Math.Sub(V.Global.sCtSealed.Length,4,V.Local.iLen)
+	F.Intrinsic.String.Mid(V.Global.sCtSealed,5,V.Local.iLen,V.Local.sHex)
+	F.Intrinsic.String.ConvertHex2BA(V.Local.sHex,V.Local.ba)
+	F.Global.Encryption.Decrypt(V.Local.ba,V.Global.sCtPlain)
+	V.Local.sHex.Set("")
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_TmsReveal_Err")
+	V.Global.sCtPlain.Set("")
+	V.Local.sHex.Set("")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_TmsReveal.End
+
+Program.Sub.Ct_TmsEnsure.Start
+	F.Intrinsic.Control.SetErrorHandler("Ct_TmsEnsure_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String)
+	V.Local.sSQL.Declare(String)
+	V.Local.bExists.Declare(Boolean,False)
+	F.ODBC.Connection!con.TableExists("GCG_7546_TMS",V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,False)
+		V.Local.sSQL.Set("CREATE TABLE GCG_7546_TMS (TMS_CODE CHAR(10) NOT NULL, TMS_NAME CHAR(40) NOT NULL, ENVIRONMENT CHAR(4) NOT NULL, ACTIVE CHAR(1) NOT NULL, API_HOST CHAR(160), AUTH_URL CHAR(160), CLIENT_ID CHAR(254), CLIENT_SECRET CHAR(254), HMAC_SECRET CHAR(254), AUDIENCE CHAR(160), PRIMARY KEY (TMS_CODE, ENVIRONMENT))")
+		F.ODBC.Connection!con.Execute(V.Local.sSQL)
+		V.Global.bCtWide.Set(True)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.CallSub(Ct_TmsWiden)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_TmsEnsure_Err")
+	F.Intrinsic.String.IsInString(V.Ambient.ErrorDescription,"already exists",False,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,True)
+		F.Intrinsic.Control.ClearErrors
+		V.Global.bCtWide.Set(True)
+		F.Intrinsic.Control.CallSub(Ct_TmsWiden)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("TMS Integration could not create its table. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_TmsEnsure.End
+
+Program.Sub.frmTms_UnLoad.Start
+	Gui.frmTms..Visible(False)
+Program.Sub.frmTms_UnLoad.End
+
+Program.Sub.Click_TmsClose.Start
+	Gui.frmTms..Visible(False)
+Program.Sub.Click_TmsClose.End
+
+Program.Sub.Click_TmsOpen.Start
+	F.Intrinsic.Control.SetErrorHandler("Click_TmsOpen_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String)
+	V.Local.sSQL.Declare(String)
+	V.Local.i.Declare(Long)
+	V.Local.iMax.Declare(Long)
+	V.Local.sId.Declare(String)
+	V.Local.sSec.Declare(String)
+	V.Local.sMac.Declare(String)
+	F.Intrinsic.Control.CallSub(Ct_TmsEnsure)
+	V.Local.sSQL.Set("SELECT RTRIM(TMS_CODE) AS TMS_CODE, RTRIM(TMS_NAME) AS TMS_NAME, RTRIM(ENVIRONMENT) AS ENVIRONMENT, RTRIM(ACTIVE) AS ACTIVE, RTRIM(API_HOST) AS API_HOST, RTRIM(AUTH_URL) AS AUTH_URL, RTRIM(CLIENT_ID) AS CLIENT_ID, RTRIM(CLIENT_SECRET) AS CLIENT_SECRET, RTRIM(HMAC_SECRET) AS HMAC_SECRET, RTRIM(AUDIENCE) AS AUDIENCE FROM GCG_7546_TMS WHERE TMS_CODE = 'CT' ORDER BY ENVIRONMENT")
+	F.Intrinsic.Control.If(V.DataTable.dtTmsSql.Exists,=,True)
+		F.Data.DataTable.Close("dtTmsSql")
+	F.Intrinsic.Control.EndIf
+	F.Data.DataTable.CreateFromSQL("dtTmsSql","con",V.Local.sSQL,True)
+	F.Intrinsic.Control.If(V.DataTable.dtTms.Exists,=,False)
+		F.Data.DataTable.Create("dtTms",True)
+		F.Data.DataTable.AddColumn("dtTms","TMS_CODE","String")
+		F.Data.DataTable.AddColumn("dtTms","TMS_NAME","String")
+		F.Data.DataTable.AddColumn("dtTms","ENVIRONMENT","String")
+		F.Data.DataTable.AddColumn("dtTms","ACTIVE","String")
+		F.Data.DataTable.AddColumn("dtTms","API_HOST","String")
+		F.Data.DataTable.AddColumn("dtTms","AUTH_URL","String")
+		F.Data.DataTable.AddColumn("dtTms","CLIENT_ID","String")
+		F.Data.DataTable.AddColumn("dtTms","CLIENT_SECRET","String")
+		F.Data.DataTable.AddColumn("dtTms","HMAC_SECRET","String")
+		F.Data.DataTable.AddColumn("dtTms","AUDIENCE","String")
+	F.Intrinsic.Control.Else
+		F.Data.DataTable.Clear("dtTms")
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.DataTable.dtTmsSql.RowCount,>,0)
+		F.Intrinsic.Math.Sub(V.DataTable.dtTmsSql.RowCount,1,V.Local.iMax)
+		F.Intrinsic.Control.For(V.Local.i,0,V.Local.iMax)
+			V.Global.sCtSealed.Set(V.DataTable.dtTmsSql(V.Local.i).CLIENT_ID!FieldValTrim)
+		F.Intrinsic.Control.CallSub(Ct_TmsReveal)
+		V.Local.sId.Set(V.Global.sCtPlain)
+		V.Global.sCtSealed.Set(V.DataTable.dtTmsSql(V.Local.i).CLIENT_SECRET!FieldValTrim)
+		F.Intrinsic.Control.CallSub(Ct_TmsReveal)
+		V.Local.sSec.Set(V.Global.sCtPlain)
+		V.Global.sCtSealed.Set(V.DataTable.dtTmsSql(V.Local.i).HMAC_SECRET!FieldValTrim)
+		F.Intrinsic.Control.CallSub(Ct_TmsReveal)
+		V.Local.sMac.Set(V.Global.sCtPlain)
+		V.Global.sCtPlain.Set("")
+		V.Global.sCtSealed.Set("")
+		F.Data.DataTable.AddRow("dtTms","TMS_CODE",V.DataTable.dtTmsSql(V.Local.i).TMS_CODE!FieldValTrim,"TMS_NAME",V.DataTable.dtTmsSql(V.Local.i).TMS_NAME!FieldValTrim,"ENVIRONMENT",V.DataTable.dtTmsSql(V.Local.i).ENVIRONMENT!FieldValTrim,"ACTIVE",V.DataTable.dtTmsSql(V.Local.i).ACTIVE!FieldValTrim,"API_HOST",V.DataTable.dtTmsSql(V.Local.i).API_HOST!FieldValTrim,"AUTH_URL",V.DataTable.dtTmsSql(V.Local.i).AUTH_URL!FieldValTrim,"CLIENT_ID",V.Local.sId,"CLIENT_SECRET",V.Local.sSec,"HMAC_SECRET",V.Local.sMac,"AUDIENCE",V.DataTable.dtTmsSql(V.Local.i).AUDIENCE!FieldValTrim)
+		F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.Control.EndIf
+	F.Data.DataTable.Close("dtTmsSql")
+	F.Data.DataTable.AcceptChanges("dtTms")
+	F.Intrinsic.Control.If(V.Global.sCtTmsBound,<>,"Y")
+		Gui.frmTms.GsGCTms.AddGridviewFromDatatable("gvTms","dtTms")
+		Gui.frmTms.GsGCTms.MainView("gvTms")
+		Gui.frmTms.GsGCTms.SetGridViewProperty("gvTms","Editable",True)
+		Gui.frmTms.GsGCTms.SetGridViewProperty("gvTms","ReadOnly",False)
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","TMS_CODE","Caption","Code")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","TMS_CODE","AllowEdit",False)
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","TMS_CODE","ReadOnly",True)
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","TMS_NAME","Caption","System")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","ENVIRONMENT","Caption","Environment")
+		Gui.frmTms.GsGCTms.ColumnEdit("gvTms","ENVIRONMENT","Dropdownlist","QA*!*LIVE")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","ACTIVE","Caption","Active")
+		Gui.frmTms.GsGCTms.ColumnEdit("gvTms","ACTIVE","Dropdownlist","Y*!*N")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","API_HOST","Caption","API host")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","AUTH_URL","Caption","Sign-in address")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","CLIENT_ID","Caption","Client ID")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","CLIENT_SECRET","Caption","Client secret")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","HMAC_SECRET","Caption","HMAC secret")
+		Gui.frmTms.GsGCTms.SetColumnProperty("gvTms","AUDIENCE","Caption","Audience")
+		V.Global.sCtTmsBound.Set("Y")
+	F.Intrinsic.Control.EndIf
+	Gui.frmTms..Show
+	Gui.frmTms..WaitForDismiss
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Click_TmsOpen_Err")
+	F.Intrinsic.String.Build("TMS Integration could not be opened. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Click_TmsOpen.End
+
+Program.Sub.Click_TmsAdd.Start
+	F.Data.DataTable.AddRow("dtTms","TMS_CODE","CT","TMS_NAME","Control Tower","ENVIRONMENT","QA","ACTIVE","N","API_HOST","","AUTH_URL","","CLIENT_ID","","CLIENT_SECRET","","HMAC_SECRET","","AUDIENCE","https://supplier-gateway.controltower.tech")
+	F.Data.DataTable.AcceptChanges("dtTms")
+Program.Sub.Click_TmsAdd.End
+
+Program.Sub.Click_TmsSave.Start
+	F.Intrinsic.Control.SetErrorHandler("Click_TmsSave_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String)
+	V.Local.sSQL.Declare(String)
+	V.Local.sCode.Declare(String)
+	V.Local.sName.Declare(String)
+	V.Local.sEnv.Declare(String)
+	V.Local.sActive.Declare(String)
+	V.Local.sHost.Declare(String)
+	V.Local.sAuth.Declare(String)
+	V.Local.sId.Declare(String)
+	V.Local.sSecret.Declare(String)
+	V.Local.sHmac.Declare(String)
+	V.Local.sAud.Declare(String)
+	V.Local.sGrid.Declare(String)
+	V.Local.sSeen.Declare(String)
+	V.Local.sKey.Declare(String)
+	V.Local.i.Declare(Long)
+	V.Local.iMax.Declare(Long)
+	V.Local.iYes.Declare(Long)
+	V.Local.bHit.Declare(Boolean,False)
+	V.Local.bBad.Declare(Boolean,False)
+	Gui.frmTms..SetFocus
+	F.Data.DataTable.AcceptChanges("dtTms")
+	F.Intrinsic.Control.If(V.DataTable.dtTms.RowCount,<,1)
+		F.Intrinsic.UI.Msgbox("Add a Control Tower row before saving.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Math.Sub(V.DataTable.dtTms.RowCount,1,V.Local.iMax)
+	V.Local.sSeen.Set(",")
+	V.Local.iYes.Set(0)
+	V.Local.bBad.Set(False)
+	F.Intrinsic.Control.For(V.Local.i,0,V.Local.iMax)
+		V.Local.sEnv.Set(V.DataTable.dtTms(V.Local.i).ENVIRONMENT!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","ENVIRONMENT",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sEnv.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sEnv.Set(V.Local.sEnv.UCase)
+		V.Local.sActive.Set(V.DataTable.dtTms(V.Local.i).ACTIVE!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","ACTIVE",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sActive.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sActive.Set(V.Local.sActive.UCase)
+		F.Intrinsic.Control.If(V.Local.sEnv,<>,"QA")
+			F.Intrinsic.Control.If(V.Local.sEnv,<>,"LIVE")
+				V.Local.bBad.Set(True)
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.String.Build(",{0},",V.Local.sEnv,V.Local.sKey)
+		F.Intrinsic.String.IsInString(V.Local.sSeen,V.Local.sKey,False,V.Local.bHit)
+		F.Intrinsic.Control.If(V.Local.bHit,=,True)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.Concat(V.Local.sSeen,V.Local.sKey,V.Local.sSQL)
+			V.Local.sSeen.Set(V.Local.sSQL)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sActive,=,"Y")
+			F.Intrinsic.Math.Add(V.Local.iYes,1,V.Local.iYes)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.Control.If(V.Local.bBad,=,True)
+		F.Intrinsic.UI.Msgbox("Each row needs Environment QA or LIVE, and each environment only once.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.iYes,>,1)
+		F.Intrinsic.UI.Msgbox("Mark only one Control Tower environment Active.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.For(V.Local.i,0,V.Local.iMax)
+		V.Local.sEnv.Set(V.DataTable.dtTms(V.Local.i).ENVIRONMENT!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","ENVIRONMENT",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sEnv.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sEnv.Set(V.Local.sEnv.UCase)
+		V.Local.sActive.Set(V.DataTable.dtTms(V.Local.i).ACTIVE!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","ACTIVE",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sActive.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sActive.Set(V.Local.sActive.UCase)
+		V.Local.sHost.Set(V.DataTable.dtTms(V.Local.i).API_HOST!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","API_HOST",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sHost.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sAuth.Set(V.DataTable.dtTms(V.Local.i).AUTH_URL!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","AUTH_URL",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sAuth.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sActive,=,"Y")
+			F.Intrinsic.Control.If(V.Local.sEnv,=,"QA")
+				F.Intrinsic.String.IsInString(V.Local.sHost,"qa.controltower.tech",True,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,False)
+					V.Local.bBad.Set(True)
+				F.Intrinsic.Control.EndIf
+				F.Intrinsic.String.IsInString(V.Local.sAuth,"controltower-qa.auth0.com",True,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,False)
+					V.Local.bBad.Set(True)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.If(V.Local.sEnv,=,"LIVE")
+				F.Intrinsic.String.IsInString(V.Local.sHost,"qa.controltower.tech",True,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,True)
+					V.Local.bBad.Set(True)
+				F.Intrinsic.Control.EndIf
+				F.Intrinsic.String.IsInString(V.Local.sHost,"controltower.tech",True,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,False)
+					V.Local.bBad.Set(True)
+				F.Intrinsic.Control.EndIf
+				F.Intrinsic.String.IsInString(V.Local.sAuth,"controltower-qa.auth0.com",True,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,True)
+					V.Local.bBad.Set(True)
+				F.Intrinsic.Control.EndIf
+				F.Intrinsic.String.IsInString(V.Local.sAuth,"controltower.auth0.com",True,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,False)
+					V.Local.bBad.Set(True)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.Control.If(V.Local.bBad,=,True)
+		F.Intrinsic.UI.Msgbox("QA must use the QA site and the QA sign-in. Live must use the live site and the live sign-in.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.CallSub(Ct_TmsWiden)
+	F.Intrinsic.Control.If(V.Global.bCtWide,=,False)
+		F.Intrinsic.UI.Msgbox("TMS Integration could not make room to store the encrypted values. Close other screens for this company and try Save again.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.DataTable.dtTmsSeal.Exists,=,True)
+		F.Data.DataTable.Close("dtTmsSeal")
+	F.Intrinsic.Control.EndIf
+	F.Data.DataTable.Create("dtTmsSeal",True)
+	F.Data.DataTable.AddColumn("dtTmsSeal","CLIENT_ID","String")
+	F.Data.DataTable.AddColumn("dtTmsSeal","CLIENT_SECRET","String")
+	F.Data.DataTable.AddColumn("dtTmsSeal","HMAC_SECRET","String")
+	F.Intrinsic.Control.For(V.Local.i,0,V.Local.iMax)
+		V.Local.sId.Set(V.DataTable.dtTms(V.Local.i).CLIENT_ID!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","CLIENT_ID",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sId.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sSecret.Set(V.DataTable.dtTms(V.Local.i).CLIENT_SECRET!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","CLIENT_SECRET",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sSecret.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sHmac.Set(V.DataTable.dtTms(V.Local.i).HMAC_SECRET!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","HMAC_SECRET",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sHmac.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sId.Length,>,124)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sSecret.Length,>,124)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sHmac.Length,>,124)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		V.Global.sCtPlain.Set(V.Local.sId)
+		F.Intrinsic.Control.CallSub(Ct_TmsSeal)
+		F.Intrinsic.Control.If(V.Global.bCtSealOk,=,False)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtSealed.Length,>,254)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		V.Local.sId.Set(V.Global.sCtSealed)
+		V.Global.sCtPlain.Set(V.Local.sSecret)
+		F.Intrinsic.Control.CallSub(Ct_TmsSeal)
+		F.Intrinsic.Control.If(V.Global.bCtSealOk,=,False)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtSealed.Length,>,254)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		V.Local.sSecret.Set(V.Global.sCtSealed)
+		V.Global.sCtPlain.Set(V.Local.sHmac)
+		F.Intrinsic.Control.CallSub(Ct_TmsSeal)
+		F.Intrinsic.Control.If(V.Global.bCtSealOk,=,False)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtSealed.Length,>,254)
+			V.Local.bBad.Set(True)
+		F.Intrinsic.Control.EndIf
+		V.Local.sHmac.Set(V.Global.sCtSealed)
+		V.Global.sCtPlain.Set("")
+		V.Global.sCtSealed.Set("")
+		F.Data.DataTable.AddRow("dtTmsSeal","CLIENT_ID",V.Local.sId,"CLIENT_SECRET",V.Local.sSecret,"HMAC_SECRET",V.Local.sHmac)
+	F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.Control.If(V.Local.bBad,=,True)
+		F.Data.DataTable.Close("dtTmsSeal")
+		F.Intrinsic.UI.Msgbox("Client ID or a secret could not be stored. Keep each one to 124 characters or less. Nothing was saved.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.sSQL.Set("DELETE FROM GCG_7546_TMS WHERE TMS_CODE = 'CT'")
+	F.ODBC.Connection!con.Execute(V.Local.sSQL)
+	F.Intrinsic.Control.For(V.Local.i,0,V.Local.iMax)
+		V.Local.sName.Set(V.DataTable.dtTms(V.Local.i).TMS_NAME!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","TMS_NAME",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sName.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sName.Trim,=,"")
+			V.Local.sName.Set("Control Tower")
+		F.Intrinsic.Control.EndIf
+		V.Local.sEnv.Set(V.DataTable.dtTms(V.Local.i).ENVIRONMENT!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","ENVIRONMENT",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sEnv.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sEnv.Set(V.Local.sEnv.UCase)
+		V.Local.sActive.Set(V.DataTable.dtTms(V.Local.i).ACTIVE!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","ACTIVE",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sActive.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sActive.Set(V.Local.sActive.UCase)
+		F.Intrinsic.Control.If(V.Local.sActive,<>,"Y")
+			V.Local.sActive.Set("N")
+		F.Intrinsic.Control.EndIf
+		V.Local.sHost.Set(V.DataTable.dtTms(V.Local.i).API_HOST!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","API_HOST",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sHost.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sAuth.Set(V.DataTable.dtTms(V.Local.i).AUTH_URL!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","AUTH_URL",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sAuth.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sId.Set(V.DataTable.dtTmsSeal(V.Local.i).CLIENT_ID!FieldValTrim)
+		V.Local.sSecret.Set(V.DataTable.dtTmsSeal(V.Local.i).CLIENT_SECRET!FieldValTrim)
+		V.Local.sHmac.Set(V.DataTable.dtTmsSeal(V.Local.i).HMAC_SECRET!FieldValTrim)
+		V.Local.sAud.Set(V.DataTable.dtTms(V.Local.i).AUDIENCE!FieldValTrim)
+		Gui.frmTms.GsGCTms.GetCellValueByColumnName("gvTms","AUDIENCE",V.Local.i,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sAud.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sCode.Set(V.Local.sName.PSQLFriendly)
+		V.Local.sHost.Set(V.Local.sHost.PSQLFriendly)
+		V.Local.sAuth.Set(V.Local.sAuth.PSQLFriendly)
+		V.Local.sId.Set(V.Local.sId.PSQLFriendly)
+		V.Local.sSecret.Set(V.Local.sSecret.PSQLFriendly)
+		V.Local.sHmac.Set(V.Local.sHmac.PSQLFriendly)
+		V.Local.sAud.Set(V.Local.sAud.PSQLFriendly)
+		F.Intrinsic.String.Build("INSERT INTO GCG_7546_TMS (TMS_CODE, TMS_NAME, ENVIRONMENT, ACTIVE, API_HOST, AUTH_URL, CLIENT_ID, CLIENT_SECRET, HMAC_SECRET, AUDIENCE) VALUES ('CT','{0}','{1}','{2}','{3}','{4}','{5}','{6}','{7}','{8}')",V.Local.sCode,V.Local.sEnv,V.Local.sActive,V.Local.sHost,V.Local.sAuth,V.Local.sId,V.Local.sSecret,V.Local.sHmac,V.Local.sAud,V.Local.sSQL)
+		F.ODBC.Connection!con.Execute(V.Local.sSQL)
+	F.Intrinsic.Control.Next(V.Local.i)
+	V.Global.sCtToken.Set("")
+	F.Intrinsic.Date.DateSerial(1900,1,1,V.Global.dCtExpire)
+	V.Local.sId.Set("")
+	V.Local.sSecret.Set("")
+	V.Local.sHmac.Set("")
+	F.Data.DataTable.Close("dtTmsSeal")
+	F.Intrinsic.UI.Msgbox("Saved. Close the shipping screen and open it again before Send, Sync, or Cancel.")
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Click_TmsSave_Err")
+	F.Intrinsic.String.Build("TMS Integration could not be saved. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Click_TmsSave.End
+
+Program.Sub.Ct_LoadQa.Start
+	F.Intrinsic.Control.SetErrorHandler("Ct_LoadQa_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sPath.Declare(String)
+	V.Local.sFile.Declare(String)
+	V.Local.sLf.Declare(String)
+	V.Local.sNext.Declare(String)
+	V.Local.sLine.Declare(String)
+	V.Local.sLines.Declare(String)
+	V.Local.sLabel.Declare(String)
+	V.Local.sMark.Declare(String)
+	V.Local.i.Declare(Long)
+	V.Local.iPos.Declare(Long)
+	V.Local.iStart.Declare(Long)
+	V.Local.iLab.Declare(Long)
+	V.Local.bExists.Declare(Boolean,False)
+	V.Local.bLive.Declare(Boolean,False)
+	V.Global.sCtClient.Set("")
+	V.Global.sCtSecret.Set("")
+	V.Global.sCtAuth.Set("")
+	V.Global.sCtAud.Set("")
+	V.Global.sCtHost.Set("")
+	F.Intrinsic.Control.CallSub(Ct_TmsRead)
+	F.Intrinsic.Control.If(V.Global.bCtActive,=,False)
+		F.Intrinsic.Control.If(V.Global.sCtMessage.Trim,=,"")
+			V.Global.sCtMessage.Set("Set up TMS Integration and mark Control Tower active before using it.")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.bLive.Set(V.Global.bCtLive)
+	F.Intrinsic.Control.If(V.Global.sCtAud.Trim,=,"")
+		V.Global.sCtAud.Set("https://supplier-gateway.controltower.tech")
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.IsInString(V.Global.sCtAuth,"oauth/token",True,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,False)
+		F.Intrinsic.String.Right(V.Global.sCtAuth,1,V.Local.sMark)
+		F.Intrinsic.Control.If(V.Local.sMark,=,"/")
+			F.Intrinsic.String.Build("{0}oauth/token",V.Global.sCtAuth,V.Local.sNext)
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.Build("{0}/oauth/token",V.Global.sCtAuth,V.Local.sNext)
+		F.Intrinsic.Control.EndIf
+		V.Global.sCtAuth.Set(V.Local.sNext)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Right(V.Global.sCtHost,1,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,=,"/")
+		F.Intrinsic.String.Len(V.Global.sCtHost,V.Local.iLab)
+		F.Intrinsic.Math.Sub(V.Local.iLab,1,V.Local.iLab)
+		F.Intrinsic.String.Left(V.Global.sCtHost,V.Local.iLab,V.Global.sCtHost)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.IsInString(V.Global.sCtHost,"qa.controltower.tech",True,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bLive,=,False)
+		F.Intrinsic.Control.If(V.Local.bExists,=,False)
+			V.Global.sCtMessage.Set("This pass only talks to the Control Tower QA site.")
+			V.Global.sCtClient.Set("")
+			V.Global.sCtSecret.Set("")
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.Else
+		F.Intrinsic.Control.If(V.Local.bExists,=,True)
+			V.Global.sCtMessage.Set("ControlTower.txt is the live file. It points at the QA site.")
+			V.Global.sCtClient.Set("")
+			V.Global.sCtSecret.Set("")
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.IsInString(V.Global.sCtHost,"controltower.tech",True,V.Local.bExists)
+			F.Intrinsic.Control.If(V.Local.bExists,=,False)
+				V.Global.sCtMessage.Set("ControlTower.txt does not point at the Control Tower site.")
+				V.Global.sCtClient.Set("")
+				V.Global.sCtSecret.Set("")
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtClient.Trim,=,"")
+		V.Global.sCtSecret.Set("")
+		F.Intrinsic.Control.If(V.Global.sCtMessage.Trim,=,"")
+			V.Global.sCtMessage.Set("The credential file is missing the client id or the client secret.")
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtSecret.Trim,=,"")
+		V.Global.sCtClient.Set("")
+		F.Intrinsic.Control.If(V.Global.sCtMessage.Trim,=,"")
+			V.Global.sCtMessage.Set("The credential file is missing the client id or the client secret.")
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	V.Local.sFile.Set("")
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_LoadQa_Err")
+	V.Global.sCtClient.Set("")
+	V.Global.sCtSecret.Set("")
+	F.Intrinsic.String.Build("Control Tower could not be reached. {0}",V.Ambient.ErrorDescription,V.Global.sCtMessage)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_LoadQa.End
+
+Program.Sub.Ct_Curl.Start
+	F.Intrinsic.Control.SetErrorHandler("Ct_Curl_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sUrl.Declare(String)
+	V.Local.sMethod.Declare(String)
+	V.Local.sBody.Declare(String)
+	V.Local.sToken.Declare(String)
+	V.Local.sExtra.Declare(String)
+	V.Local.sCfg.Declare(String)
+	V.Local.sOut.Declare(String)
+	V.Local.sHdr.Declare(String)
+	V.Local.sBin.Declare(String)
+	V.Local.sText.Declare(String)
+	V.Local.sNext.Declare(String)
+	V.Local.sArgs.Declare(String)
+	V.Local.sDir.Declare(String)
+	V.Local.q.Declare(String)
+	V.Local.sMark.Declare(String)
+	V.Local.sLines.Declare(String)
+	V.Local.sLine.Declare(String)
+	V.Local.sStatus.Declare(String)
+	V.Local.sOb.Declare(String)
+	V.Local.sCb.Declare(String)
+	V.Local.sResp.Declare(String)
+	V.Local.sSsl.Declare(String)
+	V.Local.sFile.Declare(String)
+	V.Local.i.Declare(Long)
+	V.Local.bHit.Declare(Boolean,False)
+	V.Local.bFound.Declare(Boolean,False)
+	V.Local.sUrl.Set(V.Args.sUrl)
+	V.Local.sMethod.Set(V.Args.sMethod.UCase)
+	V.Local.sBody.Set(V.Args.sBody)
+	V.Local.sToken.Set("")
+	V.Local.sExtra.Set(V.Args.sExtra)
+	V.Local.q.Set(V.Ambient.DblQuote)
+	V.Global.sCtCode.Set("0")
+	V.Global.sCtBody.Set("")
+	V.Local.sDir.Set(V.Caller.TempDir)
+	F.Intrinsic.String.Right(V.Local.sDir,1,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,<>,"\")
+		F.Intrinsic.String.Build("{0}\",V.Local.sDir,V.Local.sNext)
+		V.Local.sDir.Set(V.Local.sNext)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0}ct7546.cfg",V.Local.sDir,V.Local.sCfg)
+	F.Intrinsic.String.Build("{0}ct7546.out",V.Local.sDir,V.Local.sOut)
+	F.Intrinsic.String.Build("{0}ct7546.hdr",V.Local.sDir,V.Local.sHdr)
+	F.Intrinsic.String.Build("{0}ct7546.body",V.Local.sDir,V.Local.sBin)
+	F.Intrinsic.Control.CallSub(Ct_LoadQa)
+	F.Intrinsic.Control.If(V.Global.sCtSecret.Trim,=,"")
+		V.Global.sCtClient.Set("")
+		V.Global.sCtCode.Set("0")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.sOb.Set("{")
+	V.Local.sCb.Set("}")
+	F.Intrinsic.String.Build("{0}{1}grant_type{1}:{1}client_credentials{1},{1}client_id{1}:{1}{2}{1},{1}client_secret{1}:{1}{3}{1}",V.Local.sOb,V.Local.q,V.Global.sCtClient,V.Global.sCtSecret,V.Local.sText)
+	F.Intrinsic.String.Build("{0},{1}audience{1}:{1}{2}{1}",V.Local.sText,V.Local.q,V.Global.sCtAud,V.Local.sNext)
+	V.Local.sText.Set(V.Local.sNext)
+	F.Intrinsic.String.Concat(V.Local.sText,V.Local.sCb,V.Local.sNext)
+	V.Local.sText.Set(V.Local.sNext)
+	V.Global.sCtClient.Set("")
+	V.Global.sCtSecret.Set("")
+	F.Intrinsic.String.Build("{0}ct7546.tok",V.Local.sDir,V.Local.sFile)
+	F.Communication.HTTP.ResetHeaders
+	F.Communication.HTTP.Config("SSLEnabledProtocols=4032",V.Local.sSsl)
+	F.Communication.HTTP.SetProperty("ContentType","application/json")
+	F.Communication.HTTP.SetProperty("PostData",V.Local.sText)
+	F.Communication.HTTP.SetProperty("LocalFile",V.Local.sFile)
+	F.Communication.HTTP.Post(V.Global.sCtAuth)
+	F.Communication.HTTP.ReadProperty("TransferredData",V.Local.sResp)
+	F.Intrinsic.Control.If(V.Local.sResp.Trim,=,"")
+		F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bHit)
+		F.Intrinsic.Control.If(V.Local.bHit,=,True)
+			F.Intrinsic.File.File2String(V.Local.sFile,V.Local.sResp)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sFile)
+	F.Intrinsic.Control.EndIf
+	V.Local.sText.Set("")
+	F.Communication.JSON.Reset
+	F.Communication.JSON.Input(V.Local.sResp)
+	F.Communication.JSON.HasXPath("/JSON/access_token",V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Communication.JSON.SetProperty("XPath","/JSON/access_token")
+		F.Communication.JSON.ReadProperty("XText",V.Local.sToken)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sToken.Trim,=,"")
+		F.Communication.JSON.HasXPath("/access_token",V.Local.bHit)
+		F.Intrinsic.Control.If(V.Local.bHit,=,True)
+			F.Communication.JSON.SetProperty("XPath","/access_token")
+			F.Communication.JSON.ReadProperty("XText",V.Local.sToken)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	V.Local.sResp.Set("")
+	F.Intrinsic.Control.If(V.Local.sToken.Trim,=,"")
+		V.Global.sCtCode.Set("401")
+		V.Global.sCtMessage.Set("Control Tower refused the sign-in.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.sMark.Set("X")
+	F.Intrinsic.String.ConcatChr(V.Local.sMark,10,V.Local.sNext)
+	F.Intrinsic.String.Right(V.Local.sNext,1,V.Local.sMark)
+	F.Intrinsic.String.Replace(V.Local.sToken,V.Local.sMark,"",V.Local.sNext)
+	V.Local.sToken.Set(V.Local.sNext)
+	V.Local.sMark.Set("X")
+	F.Intrinsic.String.ConcatChr(V.Local.sMark,13,V.Local.sNext)
+	F.Intrinsic.String.Right(V.Local.sNext,1,V.Local.sMark)
+	F.Intrinsic.String.Replace(V.Local.sToken,V.Local.sMark,"",V.Local.sNext)
+	V.Local.sToken.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sToken,V.Local.q,"",V.Local.sNext)
+	V.Local.sToken.Set(V.Local.sNext)
+	F.Intrinsic.String.Trim(V.Local.sToken,V.Local.sNext)
+	V.Local.sToken.Set(V.Local.sNext)
+	F.Intrinsic.String.Occurs(V.Local.sToken,".",V.Local.i)
+	F.Intrinsic.Control.If(V.Local.i,<>,2)
+		V.Local.sToken.Set("")
+		V.Global.sCtCode.Set("401")
+		V.Global.sCtMessage.Set("Control Tower refused the sign-in. The token did not arrive in one piece.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0}ct7546.auth",V.Local.sDir,V.Local.sFile)
+	F.Intrinsic.String.Build("Authorization: Bearer {0}",V.Local.sToken,V.Local.sText)
+	F.Intrinsic.File.String2File(V.Local.sFile,V.Local.sText)
+	V.Local.sText.Set("")
+	V.Local.sToken.Set("")
+	F.Intrinsic.File.Exists(V.Local.sOut,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sOut)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sHdr,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sHdr)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("/c C:\Windows\System32\curl.exe -sS -o {0}{1}{0} -D {0}{2}{0} -H {0}@{3}{0}",V.Local.q,V.Local.sOut,V.Local.sHdr,V.Local.sFile,V.Local.sArgs)
+	F.Intrinsic.Control.If(V.Local.sMethod,=,"POST")
+		F.Intrinsic.String.Build("{0} -H {1}Content-Type: application/json{1}",V.Local.sArgs,V.Local.q,V.Local.sNext)
+		V.Local.sArgs.Set(V.Local.sNext)
+		F.Intrinsic.Control.If(V.Local.sExtra.Trim,<>,"")
+			F.Intrinsic.String.Build("{0} -H {1}{2}{1}",V.Local.sArgs,V.Local.q,V.Local.sExtra,V.Local.sNext)
+			V.Local.sArgs.Set(V.Local.sNext)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sBody.Trim,<>,"")
+			F.Intrinsic.File.String2File(V.Local.sBin,V.Local.sBody)
+			F.Intrinsic.String.Build("{0} --data-binary {1}@{2}{1}",V.Local.sArgs,V.Local.q,V.Local.sBin,V.Local.sNext)
+			V.Local.sArgs.Set(V.Local.sNext)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0} {1}{2}{1}",V.Local.sArgs,V.Local.q,V.Local.sUrl,V.Local.sNext)
+	V.Local.sArgs.Set(V.Local.sNext)
+	F.Intrinsic.String.Concat(V.Local.q,V.Local.q,V.Local.sLine)
+	F.Intrinsic.String.Build("C:\Windows\System32\cmd.exe {0}",V.Local.sArgs,V.Local.sText)
+	F.Intrinsic.String.Replace(V.Local.sText,V.Local.q,V.Local.sLine,V.Local.sNext)
+	F.Intrinsic.String.Build("CreateObject({0}Wscript.Shell{0}).Run {0}{1}{0}, 0, True",V.Local.q,V.Local.sNext,V.Local.sText)
+	F.Intrinsic.String.Build("{0}ct7546.vbs",V.Local.sDir,V.Local.sCfg)
+	F.Intrinsic.File.String2File(V.Local.sCfg,V.Local.sText)
+	V.Local.sText.Set("")
+	F.Intrinsic.String.Build("//nologo //B {0}",V.Local.sCfg,V.Local.sArgs)
+	F.Intrinsic.Task.ShellExec(0,"open","C:\Windows\System32\wscript.exe",V.Local.sArgs,V.Local.sDir,0)
+	F.Intrinsic.Control.For(V.Local.i,1,4,1)
+		F.Intrinsic.UI.Sleep(1)
+	F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.File.Exists(V.Local.sHdr,V.Local.bFound)
+	F.Intrinsic.Control.If(V.Local.bFound,=,True)
+		F.Intrinsic.File.File2String(V.Local.sHdr,V.Local.sText)
+		F.Intrinsic.File.Exists(V.Local.sOut,V.Local.bHit)
+		F.Intrinsic.Control.If(V.Local.bHit,=,True)
+			F.Intrinsic.File.File2String(V.Local.sOut,V.Global.sCtBody)
+		F.Intrinsic.Control.EndIf
+		V.Local.sStatus.Set("")
+		F.Intrinsic.String.Split(V.Local.sText,V.Ambient.Newline,V.Local.sLines)
+		F.Intrinsic.Control.For(V.Local.i,0,V.Local.sLines.UBound)
+			F.Intrinsic.Control.If(V.Local.sStatus.Trim,=,"")
+				V.Local.sLine.Set(V.Local.sLines(V.Local.i).Trim)
+				F.Intrinsic.String.IsInString(V.Local.sLine,"HTTP/",False,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,True)
+					V.Local.sStatus.Set(V.Local.sLine)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.Next(V.Local.i)
+		V.Global.sCtCode.Set("0")
+		F.Intrinsic.String.IsInString(V.Local.sStatus," 200",False,V.Local.bHit)
+		F.Intrinsic.Control.If(V.Local.bHit,=,True)
+			V.Global.sCtCode.Set("200")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+			F.Intrinsic.String.IsInString(V.Local.sStatus," 201",False,V.Local.bHit)
+			F.Intrinsic.Control.If(V.Local.bHit,=,True)
+				V.Global.sCtCode.Set("201")
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"201")
+				F.Intrinsic.String.IsInString(V.Local.sStatus," 202",False,V.Local.bHit)
+				F.Intrinsic.Control.If(V.Local.bHit,=,True)
+					V.Global.sCtCode.Set("202")
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"201")
+				F.Intrinsic.Control.If(V.Global.sCtCode,<>,"202")
+					F.Intrinsic.String.IsInString(V.Local.sStatus," 401",False,V.Local.bHit)
+					F.Intrinsic.Control.If(V.Local.bHit,=,True)
+						V.Global.sCtCode.Set("401")
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"201")
+				F.Intrinsic.Control.If(V.Global.sCtCode,<>,"202")
+					F.Intrinsic.Control.If(V.Global.sCtCode,<>,"401")
+						F.Intrinsic.String.IsInString(V.Local.sStatus," 400",False,V.Local.bHit)
+						F.Intrinsic.Control.If(V.Local.bHit,=,True)
+							V.Global.sCtCode.Set("400")
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"201")
+				F.Intrinsic.Control.If(V.Global.sCtCode,<>,"202")
+					F.Intrinsic.Control.If(V.Global.sCtCode,<>,"401")
+						F.Intrinsic.Control.If(V.Global.sCtCode,<>,"400")
+							F.Intrinsic.String.IsInString(V.Local.sStatus," 404",False,V.Local.bHit)
+							F.Intrinsic.Control.If(V.Local.bHit,=,True)
+								V.Global.sCtCode.Set("404")
+							F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"201")
+				F.Intrinsic.Control.If(V.Global.sCtCode,<>,"202")
+					F.Intrinsic.Control.If(V.Global.sCtCode,<>,"401")
+						F.Intrinsic.Control.If(V.Global.sCtCode,<>,"400")
+							F.Intrinsic.Control.If(V.Global.sCtCode,<>,"404")
+								F.Intrinsic.String.IsInString(V.Local.sStatus," 409",False,V.Local.bHit)
+								F.Intrinsic.Control.If(V.Local.bHit,=,True)
+									V.Global.sCtCode.Set("409")
+								F.Intrinsic.Control.EndIf
+							F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"201")
+				F.Intrinsic.Control.If(V.Global.sCtCode,<>,"202")
+					F.Intrinsic.Control.If(V.Global.sCtCode,<>,"401")
+						F.Intrinsic.Control.If(V.Global.sCtCode,<>,"400")
+							F.Intrinsic.Control.If(V.Global.sCtCode,<>,"404")
+								F.Intrinsic.Control.If(V.Global.sCtCode,<>,"409")
+									F.Intrinsic.String.IsInString(V.Local.sStatus," 403",False,V.Local.bHit)
+									F.Intrinsic.Control.If(V.Local.bHit,=,True)
+										V.Global.sCtCode.Set("403")
+									F.Intrinsic.Control.EndIf
+								F.Intrinsic.Control.EndIf
+							F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtCode,=,"401")
+		F.Intrinsic.String.IsInString(V.Local.sText,"no+dots",True,V.Local.bHit)
+		F.Intrinsic.Control.If(V.Local.bHit,=,False)
+			F.Intrinsic.String.IsInString(V.Local.sText,"not+well+formed",True,V.Local.bHit)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.bHit,=,True)
+			V.Global.sCtMessage.Set("Control Tower refused the sign-in. The token did not arrive in one piece.")
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.IsInString(V.Local.sText,"invalid_token",True,V.Local.bHit)
+			F.Intrinsic.Control.If(V.Local.bHit,=,True)
+				V.Global.sCtMessage.Set("Control Tower refused the sign-in.")
+			F.Intrinsic.Control.Else
+				V.Global.sCtMessage.Set("Control Tower refused the sign-in because the connection check was not allowed.")
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	V.Local.sToken.Set("")
+	V.Local.sText.Set("")
+	V.Local.sArgs.Set("")
+	V.Local.sResp.Set("")
+	V.Global.sCtClient.Set("")
+	V.Global.sCtSecret.Set("")
+	F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sFile)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sCfg,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sCfg)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sOut,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sOut)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sHdr,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sHdr)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sBin,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sBin)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_Curl_Err")
+	V.Local.sToken.Set("")
+	V.Local.sText.Set("")
+	V.Local.sArgs.Set("")
+	V.Local.sResp.Set("")
+	V.Global.sCtClient.Set("")
+	V.Global.sCtSecret.Set("")
+	F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sFile)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sCfg,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sCfg)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sOut,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sOut)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sHdr,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sHdr)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.Exists(V.Local.sBin,V.Local.bHit)
+	F.Intrinsic.Control.If(V.Local.bHit,=,True)
+		F.Intrinsic.File.DeleteFile(V.Local.sBin)
+	F.Intrinsic.Control.EndIf
+	V.Global.sCtCode.Set("0")
+	V.Global.bCtOk.Set(False)
+	F.Intrinsic.String.Build("Control Tower could not be reached. {0}",V.Ambient.ErrorDescription,V.Global.sCtMessage)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_Curl.End
 
 Program.Sub.Ct_Rest.Start
 	F.Intrinsic.Control.SetErrorHandler("Ct_Rest_Err")
@@ -14177,17 +15329,52 @@ Program.Sub.Ct_Rest.Start
 		F.Intrinsic.File.DeleteFile(V.Local.sFile)
 	F.Intrinsic.Control.EndIf
 	F.Communication.HTTP.Config("SSLEnabledProtocols=4032",V.Local.sSsl)
-	F.Intrinsic.String.Build("Content-Type: application/json{0}Accept: application/json",V.Ambient.Newline,V.Local.sHeaders)
-	F.Intrinsic.Control.If(V.Local.sToken.Trim,<>,"")
-		F.Intrinsic.String.Build("{0}{1}Authorization: Bearer {2}",V.Local.sHeaders,V.Ambient.Newline,V.Local.sToken,V.Local.sNext)
-		V.Local.sHeaders.Set(V.Local.sNext)
-	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Local.sExtra.Trim,<>,"")
-		F.Intrinsic.String.Build("{0}{1}{2}",V.Local.sHeaders,V.Ambient.Newline,V.Local.sExtra,V.Local.sNext)
-		V.Local.sHeaders.Set(V.Local.sNext)
+	F.Intrinsic.Control.If(V.Local.sMethod,=,"POST")
+		F.Intrinsic.Control.If(V.Local.sToken.Trim,=,"")
+			F.Communication.HTTP.ResetHeaders
+			F.Communication.HTTP.Config("SSLEnabledProtocols=4032",V.Local.sSsl)
+			F.Communication.HTTP.SetProperty("ContentType","application/json")
+			F.Communication.HTTP.SetProperty("PostData",V.Local.sBody)
+			F.Communication.HTTP.SetProperty("LocalFile",V.Local.sFile)
+			F.Communication.HTTP.Post(V.Local.sUrl)
+			F.Communication.HTTP.ReadProperty("TransferredData",V.Global.sCtBody)
+			F.Intrinsic.Control.If(V.Global.sCtBody.Trim,=,"")
+				F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bExists)
+				F.Intrinsic.Control.If(V.Local.bExists,=,True)
+					F.Intrinsic.File.File2String(V.Local.sFile,V.Global.sCtBody)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.String.IsInString(V.Global.sCtBody,"access_token",True,V.Local.bHit)
+			F.Intrinsic.Control.If(V.Local.bHit,=,True)
+				V.Global.sCtCode.Set("200")
+			F.Intrinsic.Control.Else
+				V.Global.sCtCode.Set("401")
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bExists)
+			F.Intrinsic.Control.If(V.Local.bExists,=,True)
+				F.Intrinsic.File.DeleteFile(V.Local.sFile)
+			F.Intrinsic.Control.EndIf
+			V.Local.sToken.Set("")
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
 	F.Communication.REST.Reset
-	F.Communication.REST.SetProperty("OtherHeaders",V.Local.sHeaders)
+	F.Communication.REST.SetProperty("ContentType","application/json")
+	V.Local.sHeaders.Set("")
+	F.Intrinsic.Control.If(V.Local.sToken.Trim,<>,"")
+		F.Intrinsic.String.Build("Authorization: Bearer {0}",V.Local.sToken,V.Local.sHeaders)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sExtra.Trim,<>,"")
+		F.Intrinsic.Control.If(V.Local.sHeaders.Trim,=,"")
+			V.Local.sHeaders.Set(V.Local.sExtra)
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.Build("{0}{1}{2}",V.Local.sHeaders,V.Ambient.Newline,V.Local.sExtra,V.Local.sNext)
+			V.Local.sHeaders.Set(V.Local.sNext)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sHeaders.Trim,<>,"")
+		F.Communication.REST.SetProperty("OtherHeaders",V.Local.sHeaders)
+	F.Intrinsic.Control.EndIf
 	F.Communication.REST.SetProperty("LocalFile",V.Local.sFile)
 	F.Intrinsic.Control.If(V.Local.sMethod,=,"GET")
 		F.Communication.REST.Get(V.Local.sUrl)
@@ -14342,6 +15529,7 @@ Program.Sub.Ct_Token.Start
 	V.Local.sUrl.Declare(String)
 	V.Local.sMark.Declare(String)
 	V.Local.sLabel.Declare(String)
+	V.Local.sLf.Declare(String)
 	V.Local.sOb.Declare(String)
 	V.Local.sCb.Declare(String)
 	V.Local.q.Declare(String)
@@ -14352,6 +15540,7 @@ Program.Sub.Ct_Token.Start
 	V.Local.bExists.Declare(Boolean,False)
 	V.Local.bStep.Declare(Boolean,False)
 	V.Local.bQa.Declare(Boolean,False)
+	V.Local.bLive.Declare(Boolean,False)
 	V.Local.bGuess.Declare(Boolean,False)
 	V.Local.bPong.Declare(Boolean,False)
 	V.Local.dNow.Declare(Date)
@@ -14379,70 +15568,23 @@ Program.Sub.Ct_Token.Start
 	V.Local.sOb.Set("{")
 	V.Local.sCb.Set("}")
 	V.Local.q.Set(V.Ambient.DblQuote)
-	F.Intrinsic.String.Build("{0}ControlTower.qa.txt",V.Ambient.ScriptPath,V.Local.sPath)
-	F.Intrinsic.File.Exists(V.Local.sPath,V.Local.bExists)
-	F.Intrinsic.Control.If(V.Local.bExists,=,False)
-		V.Global.sCtMessage.Set("Save the Control Tower QA credential file next to this script and name it ControlTower.qa.txt.")
+	F.Intrinsic.Control.CallSub(Ct_TmsRead)
+	F.Intrinsic.Control.If(V.Global.bCtActive,=,False)
 		V.Local.bStep.Set(False)
+		F.Intrinsic.Control.If(V.Global.sCtMessage.Trim,=,"")
+			V.Global.sCtMessage.Set("Set up TMS Integration and mark Control Tower active before using it.")
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.Else
+		V.Local.sId.Set(V.Global.sCtClient)
+		V.Local.sSecret.Set(V.Global.sCtSecret)
+		V.Local.sHost.Set(V.Global.sCtHost)
+		V.Local.sAuth.Set(V.Global.sCtAuth)
+		V.Local.sAudience.Set(V.Global.sCtAud)
+		V.Local.sFileAud.Set(V.Global.sCtAud)
+		V.Local.bLive.Set(V.Global.bCtLive)
+		V.Local.bStep.Set(True)
 	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Local.bStep,=,True)
-		F.Intrinsic.File.File2String(V.Local.sPath,V.Local.sFile)
-		F.Intrinsic.String.Split(V.Local.sFile,V.Ambient.Newline,V.Local.sLines)
-		F.Intrinsic.Control.For(V.Local.i,0,V.Local.sLines.UBound)
-			V.Local.sLine.Set(V.Local.sLines(V.Local.i).Trim)
-			V.Local.iPos.Set(0)
-			V.Local.sLabel.Set("Client ID:")
-			F.Intrinsic.String.Len(V.Local.sLabel,V.Local.iLab)
-			F.Intrinsic.String.InStr(V.Local.sLine,V.Local.sLabel,V.Local.iPos)
-			F.Intrinsic.Control.If(V.Local.iPos,>,0)
-				F.Intrinsic.Math.Add(V.Local.iPos,V.Local.iLab,V.Local.iStart)
-				F.Intrinsic.String.Mid(V.Local.sLine,V.Local.iStart,300,V.Local.sId)
-				F.Intrinsic.String.Trim(V.Local.sId,V.Local.sId)
-			F.Intrinsic.Control.EndIf
-			V.Local.iPos.Set(0)
-			V.Local.sLabel.Set("Client Secret:")
-			F.Intrinsic.String.Len(V.Local.sLabel,V.Local.iLab)
-			F.Intrinsic.String.InStr(V.Local.sLine,V.Local.sLabel,V.Local.iPos)
-			F.Intrinsic.Control.If(V.Local.iPos,>,0)
-				F.Intrinsic.Math.Add(V.Local.iPos,V.Local.iLab,V.Local.iStart)
-				F.Intrinsic.String.Mid(V.Local.sLine,V.Local.iStart,300,V.Local.sSecret)
-				F.Intrinsic.String.Trim(V.Local.sSecret,V.Local.sSecret)
-			F.Intrinsic.Control.EndIf
-			V.Local.iPos.Set(0)
-			V.Local.sLabel.Set("Auth0 Tenant URL:")
-			F.Intrinsic.String.Len(V.Local.sLabel,V.Local.iLab)
-			F.Intrinsic.String.InStr(V.Local.sLine,V.Local.sLabel,V.Local.iPos)
-			F.Intrinsic.Control.If(V.Local.iPos,>,0)
-				F.Intrinsic.Math.Add(V.Local.iPos,V.Local.iLab,V.Local.iStart)
-				F.Intrinsic.String.Mid(V.Local.sLine,V.Local.iStart,300,V.Local.sAuth)
-				F.Intrinsic.String.Trim(V.Local.sAuth,V.Local.sAuth)
-			F.Intrinsic.Control.EndIf
-			V.Local.iPos.Set(0)
-			V.Local.sLabel.Set("API Host:")
-			F.Intrinsic.String.Len(V.Local.sLabel,V.Local.iLab)
-			F.Intrinsic.String.InStr(V.Local.sLine,V.Local.sLabel,V.Local.iPos)
-			F.Intrinsic.Control.If(V.Local.iPos,>,0)
-				F.Intrinsic.Math.Add(V.Local.iPos,V.Local.iLab,V.Local.iStart)
-				F.Intrinsic.String.Mid(V.Local.sLine,V.Local.iStart,300,V.Local.sHost)
-				F.Intrinsic.String.Trim(V.Local.sHost,V.Local.sHost)
-			F.Intrinsic.Control.EndIf
-			V.Local.iPos.Set(0)
-			V.Local.sLabel.Set("Audience:")
-			F.Intrinsic.String.Len(V.Local.sLabel,V.Local.iLab)
-			F.Intrinsic.String.InStr(V.Local.sLine,V.Local.sLabel,V.Local.iPos)
-			F.Intrinsic.Control.If(V.Local.iPos,=,0)
-				V.Local.sLabel.Set("audience:")
-				F.Intrinsic.String.Len(V.Local.sLabel,V.Local.iLab)
-				F.Intrinsic.String.InStr(V.Local.sLine,V.Local.sLabel,V.Local.iPos)
-			F.Intrinsic.Control.EndIf
-			F.Intrinsic.Control.If(V.Local.iPos,>,0)
-				F.Intrinsic.Math.Add(V.Local.iPos,V.Local.iLab,V.Local.iStart)
-				F.Intrinsic.String.Mid(V.Local.sLine,V.Local.iStart,300,V.Local.sAudience)
-				F.Intrinsic.String.Trim(V.Local.sAudience,V.Local.sAudience)
-				V.Local.sFileAud.Set(V.Local.sAudience)
-			F.Intrinsic.Control.EndIf
-		F.Intrinsic.Control.Next(V.Local.i)
-		F.Intrinsic.Control.If(V.Local.sId.Trim,=,"")
+	F.Intrinsic.Control.If(V.Local.sId.Trim,=,"")
 			V.Global.sCtMessage.Set("The credential file is missing the client id or the client secret.")
 			V.Local.bStep.Set(False)
 		F.Intrinsic.Control.EndIf
@@ -14464,7 +15606,6 @@ Program.Sub.Ct_Token.Start
 				V.Local.bStep.Set(False)
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.If(V.Local.bStep,=,True)
 		F.Intrinsic.String.Right(V.Local.sHost,1,V.Local.sMark)
 		F.Intrinsic.Control.If(V.Local.sMark,=,"/")
@@ -14473,15 +15614,43 @@ Program.Sub.Ct_Token.Start
 			F.Intrinsic.String.Left(V.Local.sHost,V.Local.iLab,V.Local.sHost)
 		F.Intrinsic.Control.EndIf
 		F.Intrinsic.String.IsInString(V.Local.sHost,"qa.controltower.tech",True,V.Local.bQa)
-		F.Intrinsic.Control.If(V.Local.bQa,=,False)
-			V.Global.sCtMessage.Set("This pass only talks to the Control Tower QA site.")
-			V.Local.bStep.Set(False)
-		F.Intrinsic.Control.EndIf
-		F.Intrinsic.Control.If(V.Local.bStep,=,True)
-			F.Intrinsic.String.IsInString(V.Local.sAuth,"controltower-qa.auth0.com",True,V.Local.bQa)
+		F.Intrinsic.Control.If(V.Local.bLive,=,False)
 			F.Intrinsic.Control.If(V.Local.bQa,=,False)
-				V.Global.sCtMessage.Set("The credential file is not the QA sign-in. This pass does not use the live Control Tower site.")
+				V.Global.sCtMessage.Set("This pass only talks to the Control Tower QA site.")
 				V.Local.bStep.Set(False)
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.If(V.Local.bStep,=,True)
+				F.Intrinsic.String.IsInString(V.Local.sAuth,"controltower-qa.auth0.com",True,V.Local.bQa)
+				F.Intrinsic.Control.If(V.Local.bQa,=,False)
+					V.Global.sCtMessage.Set("The credential file is not the QA sign-in. This pass does not use the live Control Tower site.")
+					V.Local.bStep.Set(False)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.Else
+			F.Intrinsic.Control.If(V.Local.bQa,=,True)
+				V.Global.sCtMessage.Set("ControlTower.txt is the live file. It points at the QA site.")
+				V.Local.bStep.Set(False)
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.If(V.Local.bStep,=,True)
+				F.Intrinsic.String.IsInString(V.Local.sHost,"controltower.tech",True,V.Local.bQa)
+				F.Intrinsic.Control.If(V.Local.bQa,=,False)
+					V.Global.sCtMessage.Set("ControlTower.txt does not point at the Control Tower site.")
+					V.Local.bStep.Set(False)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.If(V.Local.bStep,=,True)
+				F.Intrinsic.String.IsInString(V.Local.sAuth,"controltower-qa.auth0.com",True,V.Local.bQa)
+				F.Intrinsic.Control.If(V.Local.bQa,=,True)
+					V.Global.sCtMessage.Set("ControlTower.txt is the live file. Its sign-in is the QA sign-in.")
+					V.Local.bStep.Set(False)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.If(V.Local.bStep,=,True)
+				F.Intrinsic.String.IsInString(V.Local.sAuth,"controltower.auth0.com",True,V.Local.bQa)
+				F.Intrinsic.Control.If(V.Local.bQa,=,False)
+					V.Global.sCtMessage.Set("ControlTower.txt does not use the live Control Tower sign-in.")
+					V.Local.bStep.Set(False)
+				F.Intrinsic.Control.EndIf
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.If(V.Local.bStep,=,True)
@@ -14506,6 +15675,7 @@ Program.Sub.Ct_Token.Start
 		F.Intrinsic.String.Concat(V.Local.sBody,V.Local.sCb,V.Local.sNext)
 		V.Local.sBody.Set(V.Local.sNext)
 		F.Intrinsic.Control.CallSub(Ct_Rest,"sUrl",V.Local.sAuth,"sMethod","POST","sBody",V.Local.sBody,"sToken","","sExtra","")
+		F.Intrinsic.Control.If(V.Global.sCtCode,<>,"0")
 		F.Intrinsic.Control.CallSub(Ct_ReadToken)
 		F.Intrinsic.Control.If(V.Global.sCtToken.Trim,=,"")
 			F.Intrinsic.Control.If(V.Local.sFileAud.Trim,=,"")
@@ -14535,16 +15705,23 @@ Program.Sub.Ct_Token.Start
 				V.Global.sCtJson.Set(V.Global.sCtShort)
 			F.Intrinsic.Control.EndIf
 			F.Intrinsic.Control.If(V.Local.bGuess,=,True)
-				F.Intrinsic.String.Build("Control Tower refused the sign-in. The credential file has no audience. Auth0 said: {0}. The supplier gateway was also refused: {1}. Add an audience line for https://supplier-gateway.controltower.tech to ControlTower.qa.txt.",V.Local.sMark,V.Global.sCtJson,V.Global.sCtMessage)
+				F.Intrinsic.String.Build("Control Tower refused the sign-in. The TMS Integration row has no audience. Auth0 said: {0}. The supplier gateway was also refused: {1}. Set the audience to https://supplier-gateway.controltower.tech.",V.Local.sMark,V.Global.sCtJson,V.Global.sCtMessage)
 			F.Intrinsic.Control.Else
-				F.Intrinsic.String.Build("Control Tower refused the sign-in. {0}",V.Global.sCtJson,V.Global.sCtMessage)
+				F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
+					F.Intrinsic.String.Build("Control Tower refused the sign-in. The answer was {0}.",V.Global.sCtCode,V.Global.sCtMessage)
+				F.Intrinsic.Control.Else
+					F.Intrinsic.String.Build("Control Tower refused the sign-in. {0}",V.Global.sCtJson,V.Global.sCtMessage)
+				F.Intrinsic.Control.EndIf
 			F.Intrinsic.Control.EndIf
+			V.Local.bStep.Set(False)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.Else
 			V.Local.bStep.Set(False)
 		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.If(V.Local.bStep,=,True)
 		F.Intrinsic.String.Build("{0}/api/integration/v1/supplier/ping",V.Local.sHost,V.Local.sUrl)
-		F.Intrinsic.Control.CallSub(Ct_Rest,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
+		F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
 		F.Intrinsic.Control.If(V.Global.sCtCode,=,"401")
 			F.Intrinsic.Control.If(V.Local.sFileAud.Trim,=,"")
 				F.Intrinsic.Control.If(V.Local.bGuess,=,False)
@@ -14558,7 +15735,7 @@ Program.Sub.Ct_Token.Start
 					F.Intrinsic.Control.CallSub(Ct_Rest,"sUrl",V.Local.sAuth,"sMethod","POST","sBody",V.Local.sBody,"sToken","","sExtra","")
 					F.Intrinsic.Control.CallSub(Ct_ReadToken)
 					F.Intrinsic.Control.If(V.Global.sCtToken.Trim,<>,"")
-						F.Intrinsic.Control.CallSub(Ct_Rest,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
+						F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
 					F.Intrinsic.Control.EndIf
 				F.Intrinsic.Control.EndIf
 			F.Intrinsic.Control.EndIf
@@ -14583,8 +15760,12 @@ Program.Sub.Ct_Token.Start
 				F.Intrinsic.String.Build("Control Tower answered the connection check without a pong. {0}",V.Global.sCtShort,V.Global.sCtMessage)
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.Else
-			F.Intrinsic.Control.CallSub(Ct_ShortBody)
-			F.Intrinsic.String.Build("Control Tower did not answer the connection check. {0} {1}",V.Global.sCtCode,V.Global.sCtShort,V.Global.sCtMessage)
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"0")
+				F.Intrinsic.Control.If(V.Global.sCtMessage.Trim,=,"")
+					F.Intrinsic.Control.CallSub(Ct_ShortBody)
+					F.Intrinsic.String.Build("Control Tower did not answer the connection check. {0} {1}",V.Global.sCtCode,V.Global.sCtShort,V.Global.sCtMessage)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
 	V.Local.sSecret.Set("")
@@ -14677,20 +15858,17 @@ Program.Sub.Ct_ApplyCarrier.Start
 	V.Local.sFilter.Declare(String)
 	V.Local.sSel.Declare(String)
 	V.Local.sNext.Declare(String)
+	V.Local.sCount.Declare(String)
 	V.Local.i.Declare(Long)
 	V.Local.bMatch.Declare(Boolean,False)
 	V.Local.sLoad.Set(V.Args.sLoadNo)
 	V.Local.sScac.Set(V.Args.sScac.Trim)
 	V.Local.sName.Set(V.Args.sName.Trim)
 	V.Local.bMatch.Set(False)
-	F.Intrinsic.Control.If(V.Local.sScac,=,"")
-		F.Intrinsic.Control.ExitSub
-	F.Intrinsic.Control.EndIf
-	V.Local.sScac.Set(V.Local.sScac.PSQLFriendly)
 	F.Intrinsic.Control.If(V.DataTable.dtCtCarrier.Exists,=,True)
 		F.Data.DataTable.Close("dtCtCarrier")
 	F.Intrinsic.Control.EndIf
-	F.Intrinsic.String.Build("SELECT RTRIM(CARRIER_CD) AS CARRIER_CD, SRVC_TYPE, RTRIM(SHORT_DESC) AS SHORT_DESC, RTRIM(LONG_DESC) AS LONG_DESC, RTRIM(PAYMENT_OPTION) AS PAYMENT_OPTION, RTRIM(VIA) AS VIA FROM V_OE_CARRIER WHERE RTRIM(SCAC) = '{0}' AND CARRIER_CD LIKE 'WM%' ORDER BY CARRIER_CD, SRVC_TYPE",V.Local.sScac,V.Local.sSQL)
+	V.Local.sSQL.Set("SELECT RTRIM(CARRIER_CD) AS CARRIER_CD, SRVC_TYPE, RTRIM(SHORT_DESC) AS SHORT_DESC, RTRIM(LONG_DESC) AS LONG_DESC, RTRIM(PAYMENT_OPTION) AS PAYMENT_OPTION, RTRIM(VIA) AS VIA FROM V_OE_CARRIER WHERE RTRIM(SCAC) = 'UFLB' ORDER BY CARRIER_CD, SRVC_TYPE")
 	F.Data.DataTable.CreateFromSQL("dtCtCarrier","con",V.Local.sSQL,True)
 	F.Intrinsic.Control.If(V.DataTable.dtCtCarrier.RowCount,>,0)
 		V.Local.sCarrier.Set(V.DataTable.dtCtCarrier(0).CARRIER_CD!FieldValTrim)
@@ -14703,7 +15881,11 @@ Program.Sub.Ct_ApplyCarrier.Start
 	F.Intrinsic.Control.EndIf
 	F.Data.DataTable.Close("dtCtCarrier")
 	F.Intrinsic.Control.If(V.Local.bMatch,=,False)
-		F.Intrinsic.String.Build("{0} Control Tower assigned {1} ({2}). No Walmart carrier starting with WM uses that SCAC, so the carrier on the load was left as it is.",V.Global.sCtMessage,V.Local.sName,V.Args.sScac,V.Local.sNext)
+		F.Intrinsic.Control.If(V.Local.sName,<>,"")
+			F.Intrinsic.String.Build("{0} Control Tower assigned {1} ({2}). No carrier has SCAC UFLB, so the carrier on the load was left as it is.",V.Global.sCtMessage,V.Local.sName,V.Local.sScac,V.Local.sNext)
+		F.Intrinsic.Control.Else
+			F.Intrinsic.String.Build("{0} No carrier has SCAC UFLB, so the carrier on the load was left as it is.",V.Global.sCtMessage,V.Local.sNext)
+		F.Intrinsic.Control.EndIf
 		V.Global.sCtMessage.Set(V.Local.sNext)
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
@@ -14715,6 +15897,14 @@ Program.Sub.Ct_ApplyCarrier.Start
 		F.Intrinsic.Control.If(V.Ambient.ExecuteAndReturnEOF,=,True)
 			V.Local.sViaDesc.Set("")
 		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	V.Local.sNext.Set(V.Local.sCarrier.PSQLFriendly)
+	F.Intrinsic.String.Build("SELECT COUNT(*) FROM LOAD_PLAN WHERE LOAD_NO = {0} AND RTRIM(CARRIER) <> '{1}'",V.Local.sLoad,V.Local.sNext,V.Local.sSQL)
+	F.ODBC.Connection!con.ExecuteAndReturn(V.Local.sSQL,V.Local.sCount)
+	F.Intrinsic.Control.If(V.Local.sCount.Trim,=,"0")
+		F.Intrinsic.String.Build("{0} Carrier on the load is already {1}.",V.Global.sCtMessage,V.Local.sCarrier,V.Local.sNext)
+		V.Global.sCtMessage.Set(V.Local.sNext)
+		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.String.Build("[LOAD NUMBER] = {0} and [LOAD NUMBER] <> 0 and [LOAD NUMBER] <> 9999",V.Local.sLoad,V.Local.sFilter)
 	F.Data.Datatable.Select("dtLoad",V.Local.sFilter,V.Local.sSel)
@@ -14778,6 +15968,11 @@ Program.Sub.Ct_SaveLoad.Start
 	V.Local.sPickup.Declare(String)
 	V.Local.sPickRaw.Declare(String)
 	V.Local.sPickSql.Declare(String)
+	V.Local.sPickDay.Declare(String)
+	V.Local.sShipDay.Declare(String)
+	V.Local.sFilter.Declare(String)
+	V.Local.sSel.Declare(String)
+	V.Local.dShip.Declare(Date)
 	V.Local.sFixture.Declare(String)
 	V.Local.sScac.Declare(String)
 	V.Local.sName.Declare(String)
@@ -14789,6 +15984,7 @@ Program.Sub.Ct_SaveLoad.Start
 	V.Local.sLine.Declare(String)
 	V.Local.sSfx.Declare(String)
 	V.Local.sPack.Declare(String)
+	V.Local.sWay.Declare(String)
 	V.Local.sMark.Declare(String)
 	V.Local.i.Declare(Long)
 	V.Local.iMax.Declare(Long)
@@ -14839,7 +16035,7 @@ Program.Sub.Ct_SaveLoad.Start
 	F.Intrinsic.Control.If(V.Local.sPickRaw,<>,"")
 		F.Intrinsic.String.IsInString(V.Local.sPickRaw,"/",False,V.Local.bSlash)
 		F.Intrinsic.Control.If(V.Local.bSlash,=,True)
-			F.Intrinsic.String.Build("{0} Pickup time came back as {1} and was left off the load.",V.Global.sCtMessage,V.Local.sPickRaw,V.Local.sNext)
+			F.Intrinsic.String.Build("{0} Pickup appointment came back as {1} and was left off the load.",V.Global.sCtMessage,V.Local.sPickRaw,V.Local.sNext)
 			V.Global.sCtMessage.Set(V.Local.sNext)
 		F.Intrinsic.Control.Else
 			F.Intrinsic.String.IsInString(V.Local.sPickRaw,"T",False,V.Local.bTee)
@@ -14853,11 +16049,28 @@ Program.Sub.Ct_SaveLoad.Start
 			F.Intrinsic.Control.If(V.Local.sMark,=,"20")
 				F.Intrinsic.String.Build("UPDATE LOAD_PLAN SET PICKUP_TIME = '{0}' WHERE LOAD_NO = {1}",V.Local.sPickSql,V.Local.sLoad,V.Local.sSQL)
 				F.ODBC.Connection!con.Execute(V.Local.sSQL)
-				F.Intrinsic.String.Build("{0} Pickup time is {1}.",V.Global.sCtMessage,V.Local.sPickSql,V.Local.sNext)
+				F.Intrinsic.String.Build("{0} Pickup appointment is {1}.",V.Global.sCtMessage,V.Local.sPickSql,V.Local.sNext)
 				V.Global.sCtMessage.Set(V.Local.sNext)
+				F.Intrinsic.String.Left(V.Local.sPickSql,10,V.Local.sPickDay)
+				F.Intrinsic.String.Build("[LOAD NUMBER] = {0} and [LOAD NUMBER] <> 0 and [LOAD NUMBER] <> 9999",V.Local.sLoad,V.Local.sFilter)
+				F.Data.Datatable.Select("dtLoad",V.Local.sFilter,V.Local.sSel)
+				F.Intrinsic.Control.If(V.Local.sSel,<>,"***NORETURN***")
+					F.Intrinsic.String.Split(V.Local.sSel,"*!*",V.Local.sSel)
+					V.Local.sShipDay.Set(V.DataTable.dtLoad(V.Local.sSel(0)).SHIP DATE!FieldValTrim)
+					F.Intrinsic.Control.If(V.Local.sShipDay,<>,"")
+						V.Local.dShip.Set(V.Local.sShipDay)
+						V.Local.sShipDay.Set(V.Local.dShip.FormatYYYY-MM-DD)
+						F.Intrinsic.Control.If(V.Local.sShipDay,<>,"1900-01-01")
+							F.Intrinsic.Control.If(V.Local.sShipDay,<>,V.Local.sPickDay)
+								F.Intrinsic.String.Build("{0} Pickup appointment date {1} does not match Load Ship Date {2}.",V.Global.sCtMessage,V.Local.sPickDay,V.Local.sShipDay,V.Local.sNext)
+								V.Global.sCtMessage.Set(V.Local.sNext)
+							F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
 			F.Intrinsic.Control.Else
 				V.Local.sPickSql.Set("")
-				F.Intrinsic.String.Build("{0} Pickup time came back as {1} and was left off the load.",V.Global.sCtMessage,V.Local.sPickRaw,V.Local.sNext)
+				F.Intrinsic.String.Build("{0} Pickup appointment came back as {1} and was left off the load.",V.Global.sCtMessage,V.Local.sPickRaw,V.Local.sNext)
 				V.Global.sCtMessage.Set(V.Local.sNext)
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
@@ -14877,6 +16090,17 @@ Program.Sub.Ct_SaveLoad.Start
 				F.Intrinsic.String.Build("UPDATE SHIPMENT_HEADER SET PRO_NO = '{0}' WHERE PCK_NO = '{1}'",V.Local.sMark,V.Local.sPack,V.Local.sSQL)
 				'-- gab-lint-ignore: W21
 				F.ODBC.Connection!con.Execute(V.Local.sSQL)
+				F.Intrinsic.String.Build("SELECT RTRIM(WAY_BILL) FROM SHIPMENT_HEADER WHERE PCK_NO = '{0}' AND RECORD_TYPE = 'A' AND RTRIM(WAY_BILL) <> ''",V.Local.sPack,V.Local.sSQL)
+				F.ODBC.Connection!con.ExecuteAndReturn(V.Local.sSQL,V.Local.sWay)
+				F.Intrinsic.Control.If(V.Ambient.ExecuteAndReturnEOF,=,False)
+					F.Intrinsic.Control.If(V.Local.sWay.Trim,<>,"")
+						V.Local.sWay.Set(V.Local.sWay.Trim)
+						V.Local.sWay.Set(V.Local.sWay.PSQLFriendly)
+						F.Intrinsic.String.Build("UPDATE BOL_HEADER SET PRO_NO = '{0}' WHERE WAYBILL_NO = '{1}'",V.Local.sMark,V.Local.sWay,V.Local.sSQL)
+						'-- gab-lint-ignore: W21
+						F.ODBC.Connection!con.Execute(V.Local.sSQL)
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
 				F.Intrinsic.Math.Add(V.Local.iWrote,1,V.Local.iWrote)
 			F.Intrinsic.Control.Next(V.Local.i)
 		F.Intrinsic.Control.EndIf
@@ -14945,7 +16169,7 @@ Program.Sub.Ct_SaveLoad.Start
 		V.Local.sPro.Set("")
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.CallSub(Ct_PaintLoad,"sLoadNo",V.Local.sLoad,"sId",V.Local.sId,"sStatus",V.Local.sStatus,"sPro",V.Local.sPro,"sPickup",V.Local.sPickSql,"sNoteExtra",V.Local.sExtra)
-	F.Intrinsic.Control.If(V.Local.sScac,<>,"")
+	F.Intrinsic.Control.If(V.Local.sStatus,<>,"Cancelled")
 		F.Intrinsic.Control.CallSub(Ct_ApplyCarrier,"sLoadNo",V.Local.sLoad,"sScac",V.Local.sScac,"sName",V.Local.sName)
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.ExitSub
@@ -15081,7 +16305,7 @@ Program.Sub.Ct_Create.Start
 		V.Local.sBody.Set(V.Local.sNext)
 		F.Intrinsic.String.Build("{0}/api/integration/v1/supplier/loads",V.Global.sCtHost,V.Local.sUrl)
 		F.Intrinsic.String.Build("Idempotency-Key: {0}",V.Global.sCtLoad,V.Local.sExtra)
-		F.Intrinsic.Control.CallSub(Ct_Rest,"sUrl",V.Local.sUrl,"sMethod","POST","sBody",V.Local.sBody,"sToken",V.Global.sCtToken,"sExtra",V.Local.sExtra)
+		F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","POST","sBody",V.Local.sBody,"sToken",V.Global.sCtToken,"sExtra",V.Local.sExtra)
 		F.Intrinsic.Control.If(V.Global.sCtCode,=,"201")
 			V.Local.bStep.Set(True)
 		F.Intrinsic.Control.Else
@@ -15111,7 +16335,7 @@ Program.Sub.Ct_Create.Start
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.Else
 			F.Intrinsic.Control.If(V.Global.sCtCode,=,"409")
-				V.Global.sCtMessage.Set("Control Tower already has this load number with different details, so it did not create a second load. Ask them for the Control Tower ID, type it into Carrier Load Number, and use Sync load status.")
+				V.Global.sCtMessage.Set("Control Tower kept the first attempt for this load number. This send is different, so it did not create another load. If that attempt failed, there is no Control Tower ID. Use another load, or ask Control Tower to clear this load number. If it succeeded, type the ID into Carrier Load Number and use Sync Load Status with Control Tower.")
 			F.Intrinsic.Control.Else
 				F.Intrinsic.Control.CallSub(Ct_ShortBody)
 				F.Intrinsic.String.Build("Control Tower did not accept the load. {0} {1}",V.Global.sCtCode,V.Global.sCtShort,V.Global.sCtMessage)
@@ -15142,7 +16366,7 @@ Program.Sub.Ct_SyncOne.Start
 	V.Local.sName.Declare(String)
 	V.Local.sId.Set(V.Global.sCtId.Trim)
 	F.Intrinsic.String.Build("{0}/api/integration/v1/supplier/loads/{1}",V.Global.sCtHost,V.Local.sId,V.Local.sUrl)
-	F.Intrinsic.Control.CallSub(Ct_Rest,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
+	F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
 	F.Intrinsic.Control.If(V.Global.sCtCode,=,"200")
 		F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/Status")
 		F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
@@ -15154,18 +16378,17 @@ Program.Sub.Ct_SyncOne.Start
 			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/ProNumber")
 		F.Intrinsic.Control.EndIf
 		V.Local.sPro.Set(V.Global.sCtJson.Trim)
-		F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/ActualPickupTime")
+		F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/PickupAppointment/EarliestTime")
 		F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
-			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/ActualPickupTime")
+			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/PickupAppointment/EarliestTime")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
+			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/pickupAppointment/earliestTime")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
+			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/pickupAppointment/earliestTime")
 		F.Intrinsic.Control.EndIf
 		V.Local.sPickup.Set(V.Global.sCtJson.Trim)
-		F.Intrinsic.Control.If(V.Local.sPickup,=,"")
-			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/PickupTime")
-			F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
-				F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/PickupTime")
-			F.Intrinsic.Control.EndIf
-			V.Local.sPickup.Set(V.Global.sCtJson.Trim)
-		F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/FixtureTrafficId")
 		F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
 			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/FixtureTrafficId")
@@ -15212,6 +16435,649 @@ Program.Sub.Click_CtCancel.Start
 	Gui.frmCt..Visible(False)
 Program.Sub.Click_CtCancel.End
 
+Program.Sub.Ct_EventWatch.Start
+	'-- Information only. Does not write the load. The place in the event list stays on this open screen.
+	F.Intrinsic.Control.SetErrorHandler("Ct_EventWatch_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String)
+	V.Local.sUrl.Declare(String)
+	V.Local.sNext.Declare(String)
+	V.Local.sPath.Declare(String)
+	V.Local.sId.Declare(String)
+	V.Local.sSeq.Declare(String)
+	V.Local.sLast.Declare(String)
+	V.Local.sFilter.Declare(String)
+	V.Local.sSel.Declare(String)
+	V.Local.sLoad.Declare(String)
+	V.Local.sLoads.Declare(String)
+	V.Local.sSeen.Declare(String)
+	V.Local.sKey.Declare(String)
+	V.Local.sNotice.Declare(String)
+	V.Local.sList.Declare(String)
+	V.Local.sType.Declare(String)
+	V.Local.sWhen.Declare(String)
+	V.Local.sPay.Declare(String)
+	V.Local.sLine.Declare(String)
+	V.Local.q.Declare(String)
+	V.Local.i.Declare(Long)
+	V.Local.iPage.Declare(Long)
+	V.Local.iCount.Declare(Long)
+	V.Local.bStop.Declare(Boolean,False)
+	V.Local.bLive.Declare(Boolean,False)
+	V.Local.bMore.Declare(Boolean,False)
+	V.Local.bFound.Declare(Boolean,False)
+	V.Local.sMark.Declare(String)
+	V.Local.bExists.Declare(Boolean,False)
+	F.Intrinsic.Control.CallSub(Ct_TmsActive)
+	F.Intrinsic.Control.If(V.Global.bCtActive,=,False)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.CallSub(Ct_Token)
+	F.Intrinsic.Control.If(V.Global.bCtOk,=,False)
+		F.Intrinsic.Control.ClearErrors
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.bLive.Set(V.Global.bCtEventLive)
+	V.Local.sLoads.Set("")
+	V.Local.sList.Set("")
+	V.Local.sSeen.Set(",")
+	V.Local.q.Set("'")
+	V.Local.iCount.Set(0)
+	V.Local.bMore.Set(True)
+	F.Intrinsic.Control.For(V.Local.iPage,1,3,1)
+		F.Intrinsic.Control.If(V.Local.bMore,=,True)
+			F.Intrinsic.String.Build("{0}/api/integration/v1/supplier/load-events?pageSize=25",V.Global.sCtHost,V.Local.sUrl)
+			F.Intrinsic.Control.If(V.Global.sCtEventSeq.Trim,<>,"")
+				F.Intrinsic.String.Build("{0}&afterSequence={1}",V.Local.sUrl,V.Global.sCtEventSeq.Trim,V.Local.sNext)
+				V.Local.sUrl.Set(V.Local.sNext)
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
+			F.Intrinsic.Control.If(V.Global.sCtCode,=,"401")
+				F.Intrinsic.Control.CallSub(Ct_DropToken)
+				F.Intrinsic.Control.CallSub(Ct_Token)
+				F.Intrinsic.Control.If(V.Global.bCtOk,=,True)
+					F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","GET","sBody","","sToken",V.Global.sCtToken,"sExtra","")
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.If(V.Global.sCtCode,<>,"200")
+				V.Local.bMore.Set(False)
+			F.Intrinsic.Control.Else
+				F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/NextSequence")
+				F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
+					F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/NextSequence")
+				F.Intrinsic.Control.EndIf
+				V.Local.sSeq.Set(V.Global.sCtJson.Trim)
+				V.Local.sLast.Set("")
+				V.Local.bStop.Set(False)
+				F.Intrinsic.Control.For(V.Local.i,1,25,1)
+					F.Intrinsic.Control.If(V.Local.bStop,=,False)
+						F.Intrinsic.String.Build("/JSON/Events/[{0}]/ControlTowerId",V.Local.i,V.Local.sPath)
+						F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath",V.Local.sPath)
+						F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
+							F.Intrinsic.String.Build("/Events/[{0}]/ControlTowerId",V.Local.i,V.Local.sPath)
+							F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath",V.Local.sPath)
+						F.Intrinsic.Control.EndIf
+						V.Local.sId.Set(V.Global.sCtJson.Trim)
+						F.Intrinsic.Control.If(V.Local.sId,=,"")
+							V.Local.bStop.Set(True)
+						F.Intrinsic.Control.Else
+							F.Intrinsic.String.Build("/JSON/Events/[{0}]/Sequence",V.Local.i,V.Local.sPath)
+							F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath",V.Local.sPath)
+							F.Intrinsic.Control.If(V.Global.sCtJson.Trim,<>,"")
+								V.Local.sLast.Set(V.Global.sCtJson.Trim)
+							F.Intrinsic.Control.EndIf
+							F.Intrinsic.String.Replace(V.Local.sId,V.Local.q,"",V.Local.sNext)
+								V.Local.sId.Set(V.Local.sNext)
+								F.Intrinsic.String.Build("[Carrier Load Number] = '{0}'",V.Local.sId,V.Local.sFilter)
+								F.Data.Datatable.Select("dtLoad",V.Local.sFilter,V.Local.sSel)
+								F.Intrinsic.Control.If(V.Local.sSel,<>,"***NORETURN***")
+									F.Intrinsic.String.Split(V.Local.sSel,"*!*",V.Local.sSel)
+									V.Local.sLoad.Set(V.DataTable.dtLoad(V.Local.sSel(0)).LOAD NUMBER!FieldValTrim)
+									F.Intrinsic.String.Build("/JSON/Events/[{0}]/EventType",V.Local.i,V.Local.sPath)
+									F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath",V.Local.sPath)
+									F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
+										F.Intrinsic.String.Build("/Events/[{0}]/EventType",V.Local.i,V.Local.sPath)
+										F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath",V.Local.sPath)
+									F.Intrinsic.Control.EndIf
+									V.Local.sType.Set(V.Global.sCtJson.Trim)
+									F.Intrinsic.Control.If(V.Local.sType,=,"CarrierAssigned")
+										V.Local.sType.Set("Carrier assigned")
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.Control.If(V.Local.sType,=,"PickupTimeAssigned")
+										V.Local.sType.Set("Pickup time assigned")
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.Control.If(V.Local.sType,=,"DeliveryTimeAssigned")
+										V.Local.sType.Set("Delivery time assigned")
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.Control.If(V.Local.sType,=,"FixtureTrafficIdAssigned")
+										V.Local.sType.Set("Fixture traffic assigned")
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.Control.If(V.Local.sType,=,"ProNumberAssigned")
+										V.Local.sType.Set("PRO assigned")
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.Control.If(V.Local.sType,=,"AppointmentAssigned")
+										V.Local.sType.Set("Appointment assigned")
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.String.Build("/JSON/Events/[{0}]/CreatedDate",V.Local.i,V.Local.sPath)
+									F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath",V.Local.sPath)
+									V.Local.sWhen.Set(V.Global.sCtJson.Trim)
+									F.Intrinsic.String.IsInString(V.Local.sWhen,"T",False,V.Local.bFound)
+									F.Intrinsic.Control.If(V.Local.bFound,=,True)
+										F.Intrinsic.String.Replace(V.Local.sWhen,"T"," ",V.Local.sNext)
+										F.Intrinsic.String.Left(V.Local.sNext,19,V.Local.sWhen)
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.String.Build("/JSON/Events/[{0}]/Payload",V.Local.i,V.Local.sPath)
+									F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath",V.Local.sPath)
+									V.Local.sPay.Set(V.Global.sCtJson.Trim)
+									F.Intrinsic.Control.CallSub(Ct_EventPlain,"sIn",V.Local.sPay)
+									V.Local.sPay.Set(V.Global.sCtEventPlain)
+									F.Intrinsic.String.Build("Load {0} ({1}){2}{3}{2}{4}",V.Local.sLoad,V.Local.sId,V.Ambient.Newline,V.Local.sType,V.Local.sWhen,V.Local.sLine)
+									F.Intrinsic.Control.If(V.Local.sPay,<>,"")
+										F.Intrinsic.String.Build("{0}{1}{2}",V.Local.sLine,V.Ambient.Newline,V.Local.sPay,V.Local.sNext)
+										V.Local.sLine.Set(V.Local.sNext)
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.Control.If(V.Local.sList,=,"")
+										V.Local.sList.Set(V.Local.sLine)
+									F.Intrinsic.Control.Else
+										F.Intrinsic.String.Build("{0}{1}{1}{2}",V.Local.sList,V.Ambient.Newline,V.Local.sLine,V.Local.sNext)
+										V.Local.sList.Set(V.Local.sNext)
+									F.Intrinsic.Control.EndIf
+									F.Intrinsic.String.Build(",{0},",V.Local.sLoad,V.Local.sKey)
+									F.Intrinsic.String.IsInString(V.Local.sSeen,V.Local.sKey,False,V.Local.bFound)
+									F.Intrinsic.Control.If(V.Local.bFound,=,False)
+										F.Intrinsic.Control.If(V.Local.iCount,<,8)
+											F.Intrinsic.String.Concat(V.Local.sSeen,V.Local.sKey,V.Local.sNext)
+											V.Local.sSeen.Set(V.Local.sNext)
+											F.Intrinsic.Math.Add(V.Local.iCount,1,V.Local.iCount)
+											F.Intrinsic.Control.If(V.Local.sLoads,=,"")
+												V.Local.sLoads.Set(V.Local.sLoad)
+											F.Intrinsic.Control.Else
+												F.Intrinsic.String.Build("{0}, {1}",V.Local.sLoads,V.Local.sLoad,V.Local.sNext)
+												V.Local.sLoads.Set(V.Local.sNext)
+											F.Intrinsic.Control.EndIf
+										F.Intrinsic.Control.EndIf
+									F.Intrinsic.Control.EndIf
+								F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.Next(V.Local.i)
+				F.Intrinsic.Control.If(V.Local.sSeq,=,"")
+					V.Local.sSeq.Set(V.Local.sLast)
+				F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.If(V.Local.sSeq.Trim,<>,"")
+					F.Intrinsic.Control.If(V.Local.sSeq.Trim,<>,V.Global.sCtEventSeq.Trim)
+						V.Global.sCtEventSeq.Set(V.Local.sSeq.Trim)
+					F.Intrinsic.Control.Else
+						V.Local.bMore.Set(False)
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.Else
+					V.Local.bMore.Set(False)
+				F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.If(V.Local.bStop,=,True)
+					V.Local.bMore.Set(False)
+					V.Global.bCtEventLive.Set(True)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.Next(V.Local.iPage)
+	F.Intrinsic.Control.If(V.Local.sLoads,<>,"")
+			F.Intrinsic.Control.If(V.Local.iCount,=,1)
+				F.Intrinsic.String.Build("Load {0} has a Control Tower update. Click for the list.",V.Local.sLoads,V.Local.sNotice)
+			F.Intrinsic.Control.Else
+				F.Intrinsic.String.Build("Loads {0} have a Control Tower update. Click for the list.",V.Local.sLoads,V.Local.sNotice)
+			F.Intrinsic.Control.EndIf
+			Gui.frmShip.lblCtNotice.Caption(V.Local.sNotice)
+			Gui.frmShip.lblCtNotice.Visible(True)
+			Gui.frmShip.lblCtNotice.Zorder(0)
+			V.Global.sCtEventList.Set(V.Local.sList)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Ct_EventWatch_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Ct_EventWatch.End
+
+Program.Sub.Ct_EventPlain.Start
+	V.Local.sIn.Declare(String)
+	V.Local.sOut.Declare(String)
+	V.Local.sNext.Declare(String)
+	V.Local.sBs.Declare(String)
+	V.Local.sNl.Declare(String)
+	V.Local.sEq.Declare(String)
+	V.Local.sIn.Set(V.Args.sIn)
+	V.Local.sBs.Set("X")
+	F.Intrinsic.String.ConcatChr(V.Local.sBs,92,V.Local.sNext)
+	F.Intrinsic.String.Right(V.Local.sNext,1,V.Local.sBs)
+	F.Intrinsic.String.Build("{0}n",V.Local.sBs,V.Local.sNl)
+	F.Intrinsic.String.Build("{0}{1}",V.Local.sBs,V.Ambient.DblQuote,V.Local.sEq)
+	F.Intrinsic.String.Replace(V.Local.sIn,V.Local.sNl," ",V.Local.sOut)
+	F.Intrinsic.String.Replace(V.Local.sOut,V.Local.sEq,"",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"{","",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"}","",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,V.Ambient.DblQuote,"",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"currentFixtureTrafficId","Fixture traffic",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"previousFixtureTrafficId","Previous fixture traffic",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"carrierName","Carrier",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"carrierScac","SCAC",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"previousScac","Previous SCAC",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Replace(V.Local.sOut,"proNumber","PRO",V.Local.sNext)
+	V.Local.sOut.Set(V.Local.sNext)
+	F.Intrinsic.String.Trim(V.Local.sOut,V.Global.sCtEventPlain)
+Program.Sub.Ct_EventPlain.End
+
+Program.Sub.Click_CtNotice.Start
+	F.Intrinsic.Control.SetErrorHandler("Click_CtNotice_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String)
+	V.Local.sDir.Declare(String)
+	V.Local.sPath.Declare(String)
+	V.Local.sMark.Declare(String)
+	V.Local.sNext.Declare(String)
+	V.Local.sText.Declare(String)
+	V.Local.q.Declare(String)
+	F.Intrinsic.Control.If(V.Global.sCtEventList.Trim,=,"")
+		F.Intrinsic.UI.Msgbox("There is no Control Tower event list to open.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.sDir.Set(V.Caller.TempDir)
+	F.Intrinsic.String.Right(V.Local.sDir,1,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,<>,"\")
+		F.Intrinsic.String.Build("{0}\",V.Local.sDir,V.Local.sNext)
+		V.Local.sDir.Set(V.Local.sNext)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0}ct7546-events.txt",V.Local.sDir,V.Local.sPath)
+	F.Intrinsic.String.Build("Control Tower events for loads on this screen{0}{1}",V.Ambient.Newline,V.Global.sCtEventList,V.Local.sText)
+	F.Intrinsic.File.String2File(V.Local.sPath,V.Local.sText)
+	V.Local.q.Set(V.Ambient.DblQuote)
+	F.Intrinsic.String.Build("{0}{1}{0}",V.Local.q,V.Local.sPath,V.Local.sNext)
+	F.Intrinsic.Task.ShellExec(0,"open","notepad.exe",V.Local.sNext,"",1)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Click_CtNotice_Err")
+	F.Intrinsic.String.Build("The event list could not be opened. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Click_CtNotice.End
+
+Program.Sub.cboCtFrom_Select.Start
+	F.Intrinsic.Control.SetErrorHandler("cboCtFrom_Select_Err")
+	F.Intrinsic.Control.ClearErrors
+	Gui.frmCt.cboCtFrom.SelectAll()
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("cboCtFrom_Select_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.cboCtFrom_Select.End
+
+Program.Sub.txtCtPallets_Next.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtPallets_Next_Err")
+	F.Intrinsic.Control.ClearErrors
+	Gui.frmCt.txtCtWeight.SetFocus()
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtPallets_Next_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtPallets_Next.End
+
+Program.Sub.txtCtPallets_Key.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtPallets_Key_Err")
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Control.If(V.Args.KeyPress,=,9)
+		Gui.frmCt.txtCtWeight.SetFocus()
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtPallets_Key_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtPallets_Key.End
+
+Program.Sub.txtCtWeight_Next.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtWeight_Next_Err")
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Control.If(V.Global.sCtStaged,=,"Yes")
+		Gui.frmCt.cmdCtSend.SetFocus()
+	F.Intrinsic.Control.Else
+		Gui.frmCt.cboCtFrom.SetFocus()
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtWeight_Next_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtWeight_Next.End
+
+Program.Sub.txtCtWeight_Key.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtWeight_Key_Err")
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Control.If(V.Args.KeyPress,=,9)
+		F.Intrinsic.Control.CallSub(txtCtWeight_Next)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtWeight_Key_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtWeight_Key.End
+
+Program.Sub.txtCtPallets_Select.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtPallets_Select_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sText.Declare(String)
+	V.Local.iLen.Declare(Long)
+	V.Local.sText.Set(V.Screen.frmCt!txtCtPallets.Text)
+	F.Intrinsic.String.Len(V.Local.sText,V.Local.iLen)
+	Gui.frmCt.txtCtPallets.SelectionStart(0)
+	Gui.frmCt.txtCtPallets.SelectionLength(V.Local.iLen)
+	Gui.frmCt.txtCtPallets.SelectAll()
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtPallets_Select_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtPallets_Select.End
+
+Program.Sub.txtCtWeight_Select.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtWeight_Select_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sText.Declare(String)
+	V.Local.iLen.Declare(Long)
+	V.Local.sText.Set(V.Screen.frmCt!txtCtWeight.Text)
+	F.Intrinsic.String.Len(V.Local.sText,V.Local.iLen)
+	Gui.frmCt.txtCtWeight.SelectionStart(0)
+	Gui.frmCt.txtCtWeight.SelectionLength(V.Local.iLen)
+	Gui.frmCt.txtCtWeight.SelectAll()
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtWeight_Select_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtWeight_Select.End
+
+Program.Sub.timerCtBox_Timer.Start
+	F.Intrinsic.Control.SetErrorHandler("timerCtBox_Err")
+	F.Intrinsic.Control.ClearErrors
+	Gui.frmCt.timerCtBox.Enabled(False)
+	Gui.frmCt.txtCtPallets.Locked(False)
+	Gui.frmCt.txtCtPallets.Enabled(True)
+	Gui.frmCt.txtCtPallets.BackColor(14745599)
+	Gui.frmCt.txtCtWeight.Locked(False)
+	Gui.frmCt.txtCtWeight.Enabled(True)
+	Gui.frmCt.txtCtWeight.BackColor(14745599)
+	V.Global.bCtBoxBusy.Set(False)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("timerCtBox_Err")
+	V.Global.bCtBoxBusy.Set(False)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.timerCtBox_Timer.End
+
+Program.Sub.txtCtPallets_Change.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtPallets_Change_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sPallets.Declare(String)
+	V.Local.sMode.Declare(String)
+	V.Local.sFrac.Declare(String)
+	V.Local.nPallets.Declare(Float)
+	V.Local.iPos.Declare(Long)
+	V.Local.iStart.Declare(Long)
+	V.Local.iLen.Declare(Long)
+	V.Local.bNum.Declare(Boolean,False)
+	F.Intrinsic.Control.If(V.Global.bCtGridWrite,=,True)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.bCtGridWrite.Set(True)
+	V.Local.sPallets.Set(V.Screen.frmCt!txtCtPallets.Text)
+	F.Intrinsic.String.Trim(V.Local.sPallets,V.Local.sPallets)
+	F.Intrinsic.String.Replace(V.Local.sPallets,",","",V.Local.sPallets)
+	F.Intrinsic.Math.IsNumeric(V.Local.sPallets,V.Local.bNum)
+	F.Intrinsic.Control.If(V.Local.bNum,=,False)
+		V.Global.bCtGridWrite.Set(False)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.iPos.Set(0)
+	F.Intrinsic.String.InStr(V.Local.sPallets,".",V.Local.iPos)
+	F.Intrinsic.Control.If(V.Local.iPos,>,0)
+		F.Intrinsic.Math.Add(V.Local.iPos,1,V.Local.iStart)
+		F.Intrinsic.String.Mid(V.Local.sPallets,V.Local.iStart,20,V.Local.sFrac)
+		F.Intrinsic.String.Replace(V.Local.sFrac,"0","",V.Local.sFrac)
+		F.Intrinsic.String.Trim(V.Local.sFrac,V.Local.sFrac)
+		F.Intrinsic.Control.If(V.Local.sFrac,<>,"")
+			V.Global.bCtGridWrite.Set(False)
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Math.Sub(V.Local.iPos,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sPallets,V.Local.iLen,V.Local.sPallets)
+	F.Intrinsic.Control.EndIf
+	V.Local.nPallets.Set(V.Local.sPallets)
+	F.Intrinsic.Control.If(V.Local.nPallets,>,12)
+		V.Local.sMode.Set("FTL")
+	F.Intrinsic.Control.Else
+		V.Local.sMode.Set("LTL")
+	F.Intrinsic.Control.EndIf
+	Gui.frmCt.lblCtMode.Caption(V.Local.sMode)
+	F.Data.Datatable.SetValue("dtCtConfirm",0,"Pallets",V.Local.sPallets)
+	F.Data.Datatable.SetValue("dtCtConfirm",0,"Mode",V.Local.sMode)
+	Gui.frmCt.txtCtPallets.Locked(False)
+	Gui.frmCt.txtCtPallets.Enabled(True)
+	V.Global.bCtGridWrite.Set(False)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtPallets_Change_Err")
+	Gui.frmCt.txtCtPallets.Locked(False)
+	Gui.frmCt.txtCtPallets.Enabled(True)
+	V.Global.bCtGridWrite.Set(False)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtPallets_Change.End
+
+Program.Sub.txtCtPallets_LostFocus.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtPallets_Err")
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Control.If(V.Global.bCtBoxBusy,=,True)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.bCtBoxBusy.Set(True)
+	V.Local.sPallets.Declare(String)
+	V.Local.sMode.Declare(String)
+	V.Local.sFrac.Declare(String)
+	V.Local.sError.Declare(String)
+	V.Local.nPallets.Declare(Float)
+	V.Local.iPos.Declare(Long)
+	V.Local.iStart.Declare(Long)
+	V.Local.iLen.Declare(Long)
+	V.Local.bNum.Declare(Boolean,False)
+	V.Local.sPallets.Set(V.Screen.frmCt!txtCtPallets.Text)
+	F.Intrinsic.String.Trim(V.Local.sPallets,V.Local.sPallets)
+	F.Intrinsic.String.Replace(V.Local.sPallets,",","",V.Local.sPallets)
+	F.Intrinsic.Math.IsNumeric(V.Local.sPallets,V.Local.bNum)
+	F.Intrinsic.Control.If(V.Local.bNum,=,False)
+		V.Global.bCtBoxBusy.Set(False)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.iPos.Set(0)
+	F.Intrinsic.String.InStr(V.Local.sPallets,".",V.Local.iPos)
+	F.Intrinsic.Control.If(V.Local.iPos,>,0)
+		F.Intrinsic.Math.Add(V.Local.iPos,1,V.Local.iStart)
+		F.Intrinsic.String.Mid(V.Local.sPallets,V.Local.iStart,20,V.Local.sFrac)
+		F.Intrinsic.String.Replace(V.Local.sFrac,"0","",V.Local.sFrac)
+		F.Intrinsic.String.Trim(V.Local.sFrac,V.Local.sFrac)
+		F.Intrinsic.Control.If(V.Local.sFrac,<>,"")
+			V.Global.bCtBoxBusy.Set(False)
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Math.Sub(V.Local.iPos,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sPallets,V.Local.iLen,V.Local.sPallets)
+	F.Intrinsic.Control.EndIf
+	V.Local.nPallets.Set(V.Local.sPallets)
+	F.Intrinsic.Control.If(V.Local.nPallets,>,12)
+		V.Local.sMode.Set("FTL")
+	F.Intrinsic.Control.Else
+		V.Local.sMode.Set("LTL")
+	F.Intrinsic.Control.EndIf
+	Gui.frmCt.lblCtMode.Caption(V.Local.sMode)
+	F.Data.Datatable.SetValue("dtCtConfirm",0,"Pallets",V.Local.sPallets)
+	F.Data.Datatable.SetValue("dtCtConfirm",0,"Mode",V.Local.sMode)
+	V.Global.bCtBoxBusy.Set(False)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtPallets_Err")
+	V.Global.bCtBoxBusy.Set(False)
+	F.Intrinsic.String.Build("The pallet count could not be saved. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtPallets_LostFocus.End
+
+Program.Sub.txtCtWeight_Change.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtWeight_Change_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sWeight.Declare(String)
+	V.Local.sMark.Declare(String)
+	V.Local.sFrac.Declare(String)
+	V.Local.iLen.Declare(Long)
+	F.Intrinsic.Control.If(V.Global.bCtGridWrite,=,True)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.bCtGridWrite.Set(True)
+	V.Local.sWeight.Set(V.Screen.frmCt!txtCtWeight.Text)
+	F.Intrinsic.String.Trim(V.Local.sWeight,V.Local.sWeight)
+	F.Intrinsic.String.Replace(V.Local.sWeight,",","",V.Local.sWeight)
+	F.Intrinsic.String.Right(V.Local.sWeight,1,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,=,".")
+		F.Intrinsic.String.Len(V.Local.sWeight,V.Local.iLen)
+		F.Intrinsic.Math.Sub(V.Local.iLen,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sWeight,V.Local.iLen,V.Local.sFrac)
+		V.Local.sWeight.Set(V.Local.sFrac)
+	F.Intrinsic.Control.EndIf
+	F.Data.Datatable.SetValue("dtCtConfirm",0,"Weight",V.Local.sWeight)
+	Gui.frmCt.txtCtWeight.Locked(False)
+	Gui.frmCt.txtCtWeight.Enabled(True)
+	V.Global.bCtGridWrite.Set(False)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtWeight_Change_Err")
+	Gui.frmCt.txtCtWeight.Locked(False)
+	Gui.frmCt.txtCtWeight.Enabled(True)
+	V.Global.bCtGridWrite.Set(False)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtWeight_Change.End
+
+Program.Sub.cboCtFrom_Next.Start
+	F.Intrinsic.Control.SetErrorHandler("cboCtFrom_Next_Err")
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Control.CallSub(cboCtFrom_Change)
+	Gui.frmCt.cmdCtSend.SetFocus()
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("cboCtFrom_Next_Err")
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.cboCtFrom_Next.End
+
+Program.Sub.cboCtFrom_Change.Start
+	F.Intrinsic.Control.SetErrorHandler("cboCtFrom_Change_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sPick.Declare(String)
+	F.Intrinsic.Control.If(V.Global.bCtGridWrite,=,True)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.bCtGridWrite.Set(True)
+	V.Local.sPick.Set(V.Screen.frmCt!cboCtFrom.Text)
+	F.Intrinsic.String.Trim(V.Local.sPick,V.Local.sPick)
+	F.Data.Datatable.SetValue("dtCtConfirm",0,"Origin",V.Local.sPick)
+	V.Global.bCtGridWrite.Set(False)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("cboCtFrom_Change_Err")
+	V.Global.bCtGridWrite.Set(False)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.cboCtFrom_Change.End
+
+Program.Sub.txtCtWeight_LostFocus.Start
+	F.Intrinsic.Control.SetErrorHandler("txtCtWeight_Err")
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Control.If(V.Global.bCtBoxBusy,=,True)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.bCtBoxBusy.Set(True)
+	V.Local.sWeight.Declare(String)
+	V.Local.sMark.Declare(String)
+	V.Local.sFrac.Declare(String)
+	V.Local.sError.Declare(String)
+	V.Local.iLen.Declare(Long)
+	V.Local.sWeight.Set(V.Screen.frmCt!txtCtWeight.Text)
+	F.Intrinsic.String.Trim(V.Local.sWeight,V.Local.sWeight)
+	F.Intrinsic.String.Replace(V.Local.sWeight,",","",V.Local.sWeight)
+	F.Intrinsic.String.Right(V.Local.sWeight,1,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,=,".")
+		F.Intrinsic.String.Len(V.Local.sWeight,V.Local.iLen)
+		F.Intrinsic.Math.Sub(V.Local.iLen,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sWeight,V.Local.iLen,V.Local.sFrac)
+		V.Local.sWeight.Set(V.Local.sFrac)
+	F.Intrinsic.Control.EndIf
+	F.Data.Datatable.SetValue("dtCtConfirm",0,"Weight",V.Local.sWeight)
+	Gui.frmCt.GsGCCt.SetCellValueByColumnName("gvCt","Weight",0,V.Local.sWeight)
+	V.Global.bCtBoxBusy.Set(False)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("txtCtWeight_Err")
+	V.Global.bCtBoxBusy.Set(False)
+	F.Intrinsic.String.Build("The weight could not be saved. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.txtCtWeight_LostFocus.End
+
+Program.Sub.GsGCCt_CellValueChanged.Start
+	F.Intrinsic.Control.SetErrorHandler("GsGCCt_Mode_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sCol.Declare(String)
+	V.Local.sPallets.Declare(String)
+	V.Local.sMode.Declare(String)
+	V.Local.sFrac.Declare(String)
+	V.Local.sError.Declare(String)
+	V.Local.nPallets.Declare(Float)
+	V.Local.iPos.Declare(Long)
+	V.Local.iStart.Declare(Long)
+	V.Local.iLen.Declare(Long)
+	V.Local.iRow.Declare(Long)
+	V.Local.bNum.Declare(Boolean,False)
+	V.Local.sCol.Set(V.Args.Column)
+	F.Intrinsic.Control.If(V.Local.sCol.Trim,=,"")
+		V.Local.sCol.Set(V.Args.ColumnName)
+	F.Intrinsic.Control.EndIf
+	V.Local.sCol.Set(V.Local.sCol.UCase)
+	F.Intrinsic.Control.If(V.Local.sCol,<>,"PALLETS")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.sPallets.Set(V.Args.Value)
+	F.Intrinsic.Control.If(V.Local.sPallets.Trim,=,"")
+		V.Local.sPallets.Set(V.Args.CellValue)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Trim(V.Local.sPallets,V.Local.sPallets)
+	F.Intrinsic.String.Replace(V.Local.sPallets,",","",V.Local.sPallets)
+	F.Intrinsic.Math.IsNumeric(V.Local.sPallets,V.Local.bNum)
+	F.Intrinsic.Control.If(V.Local.bNum,=,False)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.iPos.Set(0)
+	F.Intrinsic.String.InStr(V.Local.sPallets,".",V.Local.iPos)
+	F.Intrinsic.Control.If(V.Local.iPos,>,0)
+		F.Intrinsic.Math.Add(V.Local.iPos,1,V.Local.iStart)
+		F.Intrinsic.String.Mid(V.Local.sPallets,V.Local.iStart,20,V.Local.sFrac)
+		F.Intrinsic.String.Replace(V.Local.sFrac,"0","",V.Local.sFrac)
+		F.Intrinsic.String.Trim(V.Local.sFrac,V.Local.sFrac)
+		F.Intrinsic.Control.If(V.Local.sFrac,<>,"")
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Math.Sub(V.Local.iPos,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sPallets,V.Local.iLen,V.Local.sPallets)
+	F.Intrinsic.Control.EndIf
+	V.Local.nPallets.Set(V.Local.sPallets)
+	F.Intrinsic.Control.If(V.Local.nPallets,>,12)
+		V.Local.sMode.Set("FTL")
+	F.Intrinsic.Control.Else
+		V.Local.sMode.Set("LTL")
+	F.Intrinsic.Control.EndIf
+	V.Local.iRow.Set(V.Args.RowIndex)
+	F.Intrinsic.Control.If(V.Local.iRow,<,0)
+		V.Local.iRow.Set(0)
+	F.Intrinsic.Control.EndIf
+	F.Data.Datatable.SetValue("dtCtConfirm",V.Local.iRow,"Mode",V.Local.sMode)
+	Gui.frmCt.GsGCCt.SetCellValueByColumnName("gvCt","Mode",V.Local.iRow,V.Local.sMode)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("GsGCCt_Mode_Err")
+	F.Intrinsic.String.Build("The full truck flag could not be updated. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.GsGCCt_CellValueChanged.End
+
 Program.Sub.Click_CtSend.Start
 	F.Intrinsic.Control.SetErrorHandler("Click_CtSend_Err")
 	F.Intrinsic.Control.ClearErrors
@@ -15229,6 +17095,8 @@ Program.Sub.Click_CtSend.Start
 	V.Local.iStart.Declare(Long)
 	V.Local.iLen.Declare(Long)
 	V.Local.bNum.Declare(Boolean,False)
+	V.Local.sOrigin.Declare(String)
+	V.Local.sPick.Declare(String)
 	V.Global.bCtSend.Set(False)
 	Gui.frmCt..SetFocus
 	F.Data.DataTable.AcceptChanges("dtCtConfirm")
@@ -15247,10 +17115,25 @@ Program.Sub.Click_CtSend.Start
 	F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
 		V.Local.sDesc.Set(V.Local.sGrid.Trim)
 	F.Intrinsic.Control.EndIf
+	V.Local.sGrid.Set(V.Screen.frmCt!txtCtPallets.Text)
+	F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+		V.Local.sPallets.Set(V.Local.sGrid.Trim)
+	F.Intrinsic.Control.EndIf
+	V.Local.sGrid.Set(V.Screen.frmCt!txtCtWeight.Text)
+	F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+		V.Local.sWeight.Set(V.Local.sGrid.Trim)
+	F.Intrinsic.Control.EndIf
 	F.Intrinsic.String.Replace(V.Local.sWeight,",","",V.Local.sWeight)
 	F.Intrinsic.String.Trim(V.Local.sPallets,V.Local.sPallets)
 	F.Intrinsic.String.Trim(V.Local.sWeight,V.Local.sWeight)
 	F.Intrinsic.String.Trim(V.Local.sDesc,V.Local.sDesc)
+	F.Intrinsic.String.Right(V.Local.sWeight,1,V.Local.sMark)
+	F.Intrinsic.Control.If(V.Local.sMark,=,".")
+		F.Intrinsic.String.Len(V.Local.sWeight,V.Local.iLen)
+		F.Intrinsic.Math.Sub(V.Local.iLen,1,V.Local.iLen)
+		F.Intrinsic.String.Left(V.Local.sWeight,V.Local.iLen,V.Local.sFrac)
+		V.Local.sWeight.Set(V.Local.sFrac)
+	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Math.IsNumeric(V.Local.sPallets,V.Local.bNum)
 	F.Intrinsic.Control.If(V.Local.bNum,=,False)
 		F.Intrinsic.UI.Msgbox("Enter a whole number of pallets from 1 to 60.")
@@ -15286,12 +17169,6 @@ Program.Sub.Click_CtSend.Start
 	F.Intrinsic.Control.EndIf
 	F.Data.Datatable.SetValue("dtCtConfirm",0,"Mode",V.Local.sMode)
 	F.Data.DataTable.AcceptChanges("dtCtConfirm")
-	F.Intrinsic.Control.If(V.Local.sMode,=,"LTL")
-		F.Intrinsic.Control.If(V.Global.sCtStaged,<>,"Yes")
-			F.Intrinsic.UI.Msgbox("Stage this load before sending it as LTL. More than 12 pallets can be sent before it is picked.")
-			F.Intrinsic.Control.ExitSub
-		F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.If(V.Local.sWeight,=,"")
 		F.Intrinsic.Control.If(V.Local.sMode,=,"LTL")
 			F.Intrinsic.UI.Msgbox("An LTL load needs a weight greater than 0 and no more than 10,000 lb.")
@@ -15340,6 +17217,60 @@ Program.Sub.Click_CtSend.Start
 			V.Local.sWeight.Set("")
 		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtStaged,<>,"Yes")
+		V.Local.sPick.Set(V.DataTable.dtCtConfirm(0).Origin!FieldValTrim)
+		Gui.frmCt.GsGCCt.GetCellValueByColumnName("gvCt","Origin",0,V.Local.sGrid)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sPick.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sGrid.Set(V.Screen.frmCt!cboCtFrom.Text)
+		F.Intrinsic.Control.If(V.Local.sGrid.Trim,<>,"")
+			V.Local.sPick.Set(V.Local.sGrid.Trim)
+		F.Intrinsic.Control.EndIf
+		V.Local.sPick.Set(V.Local.sPick.UCase)
+		V.Local.sOrigin.Set("")
+		F.Intrinsic.Control.If(V.Local.sPick,=,"L",OR,V.Local.sPick,=,"LEWISVILLE",V.Local.sPick,=,"L LEWISVILLE")
+			V.Local.sOrigin.Set("L")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"")
+			F.Intrinsic.Control.If(V.Local.sPick,=,"E",OR,V.Local.sPick,=,"DENTON 2",V.Local.sPick,=,"E DENTON 2")
+				V.Local.sOrigin.Set("E")
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"")
+			F.Intrinsic.Control.If(V.Local.sPick,=,"D",OR,V.Local.sPick,=,"DENTON",V.Local.sPick,=,"D DENTON")
+				V.Local.sOrigin.Set("D")
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"")
+			F.Intrinsic.Control.If(V.Local.sPick,=,"R",OR,V.Local.sPick,=,"RECEIVING",V.Local.sPick,=,"R RECEIVING")
+				V.Local.sOrigin.Set("R")
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"")
+			F.Intrinsic.UI.Msgbox("Choose the ship-from building: Lewisville, Denton, Denton 2, or Receiving.")
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.CallSub(Ct_FindContact,"sCode",V.Local.sOrigin)
+		F.Intrinsic.Control.If(V.Global.bCtContact,=,False)
+			F.Intrinsic.UI.Msgbox(V.Global.sCtMessage)
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtPhone.Trim,=,"")
+			F.Intrinsic.String.Build("The contact line for {0} needs a phone.",V.Local.sOrigin,V.Local.sError)
+			F.Intrinsic.UI.Msgbox(V.Local.sError)
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		V.Global.sCtOFirst.Set(V.Global.sCtFirst)
+		V.Global.sCtOLast.Set(V.Global.sCtLast)
+		V.Global.sCtOPhone.Set(V.Global.sCtPhone)
+		V.Global.sCtOEmail.Set(V.Global.sCtEmail)
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"R")
+			V.Global.sCtOrigin.Set("81579000")
+		F.Intrinsic.Control.Else
+			V.Global.sCtOrigin.Set(V.Local.sOrigin)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
 	V.Global.sCtPallets.Set(V.Local.sPallets)
 	V.Global.sCtWeight.Set(V.Local.sWeight)
 	V.Global.sCtMode.Set(V.Local.sMode)
@@ -15374,11 +17305,17 @@ Program.Sub.Click_Send_ControlTower.Start
 	V.Local.sKey.Declare(String)
 	V.Local.sPack.Declare(String)
 	V.Local.sSeenPl.Declare(String)
+	V.Local.sSeenBin.Declare(String)
+	V.Local.sSQL.Declare(String)
+	V.Local.sSafe.Declare(String)
+	V.Local.sPackLetter.Declare(String)
+	V.Local.iBin.Declare(Long)
 	V.Local.sPallets.Declare(String)
 	V.Local.sWeight.Declare(String)
 	V.Local.sMode.Declare(String)
 	V.Local.sDesc.Declare(String)
 	V.Local.sStaged.Declare(String)
+	V.Local.sContact.Declare(String)
 	V.Local.sNext.Declare(String)
 	V.Local.sRaw.Declare(String)
 	V.Local.dShip.Declare(Date)
@@ -15389,11 +17326,6 @@ Program.Sub.Click_Send_ControlTower.Start
 	V.Local.iLen.Declare(Long)
 	V.Local.bNum.Declare(Boolean,False)
 	V.Local.bSeen.Declare(Boolean,False)
-	F.Intrinsic.Control.CallSub(Ct_CompanyOk)
-	F.Intrinsic.Control.If(V.Global.bCtCompany,=,False)
-		F.Intrinsic.UI.Msgbox("Control Tower is not used for this company.")
-		F.Intrinsic.Control.ExitSub
-	F.Intrinsic.Control.EndIf
 	F.Data.DataTable.AcceptChanges("dtLoad")
 	F.Intrinsic.Control.CallSub(MarkVisibleRows,"DT","dtLoad","GSGC","GsGCLoad","GV","gvLoad")
 	F.Data.Datatable.Select("dtLoad","[VISROW] = 1 AND [SELECT] = 1 AND [LOAD NUMBER] <> 0 AND [LOAD NUMBER] <> 9999",V.Local.sSel)
@@ -15404,11 +17336,13 @@ Program.Sub.Click_Send_ControlTower.Start
 	F.Intrinsic.String.Split(V.Local.sSel,"*!*",V.Local.sSel)
 	V.Local.sLoad.Set("")
 	V.Local.sOrigin.Set("")
+	V.Local.sOriginName.Set("")
 	V.Local.sShip.Set("")
 	V.Local.sWhen.Set("")
 	V.Local.sPo.Set("")
 	V.Local.sSeen.Set(",")
 	V.Local.sSeenPl.Set(",")
+	V.Local.sSeenBin.Set(",")
 	V.Local.sStaged.Set("No")
 	V.Local.nSumP.Set(0)
 	V.Local.nSumW.Set(0)
@@ -15424,7 +17358,7 @@ Program.Sub.Click_Send_ControlTower.Start
 		F.Intrinsic.Control.EndIf
 		V.Local.sId.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).Carrier Load Number!FieldValTrim)
 		F.Intrinsic.Control.If(V.Local.sId,<>,"")
-			F.Intrinsic.UI.Msgbox("This load already has a Control Tower ID in Carrier Load Number. Sync load status reads that ID. Clear Carrier Load Number only when you mean to send it again.")
+			F.Intrinsic.UI.Msgbox("This load already has a Control Tower ID in Carrier Load Number. Sync Load Status with Control Tower reads that ID. Clear Carrier Load Number only when you mean to send it again.")
 			F.Intrinsic.Control.ExitSub
 		F.Intrinsic.Control.EndIf
 		V.Local.sRaw.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).SHIP DATE!FieldValTrim)
@@ -15442,33 +17376,78 @@ Program.Sub.Click_Send_ControlTower.Start
 				F.Intrinsic.Control.EndIf
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
-		V.Local.sBin.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).FIRST_BIN!FieldValTrim)
-		F.Intrinsic.Control.If(V.Local.sBin,=,"")
-			V.Local.sBin.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).Staging Bin!FieldValTrim)
-		F.Intrinsic.Control.EndIf
-		F.Intrinsic.Control.If(V.Local.sBin,<>,"")
-			F.Intrinsic.String.Left(V.Local.sBin,1,V.Local.sLetter)
-			V.Local.sLetter.Set(V.Local.sLetter.UCase)
-			F.Intrinsic.Control.If(V.Local.sLetter,=,"L")
-				V.Local.bSeen.Set(True)
-			F.Intrinsic.Control.Else
-				F.Intrinsic.Control.If(V.Local.sLetter,=,"D")
-					V.Local.bSeen.Set(True)
-				F.Intrinsic.Control.Else
-					F.Intrinsic.Control.If(V.Local.sLetter,=,"E")
-						V.Local.bSeen.Set(True)
-					F.Intrinsic.Control.Else
-						F.Intrinsic.UI.Msgbox("The first bin on this load does not start with L, D, or E, so the ship-from building is not Lewisville, Denton, or Denton 2.")
-						F.Intrinsic.Control.ExitSub
-					F.Intrinsic.Control.EndIf
+		V.Local.sPack.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).PACKING LIST!FieldValTrim)
+		F.Intrinsic.Control.If(V.Local.sPack,<>,"")
+			V.Local.sStaged.Set("Yes")
+			F.Intrinsic.String.Build(",{0},",V.Local.sPack,V.Local.sKey)
+			F.Intrinsic.String.IsInString(V.Local.sSeenBin,V.Local.sKey,False,V.Local.bSeen)
+			F.Intrinsic.Control.If(V.Local.bSeen,=,False)
+				F.Intrinsic.String.Concat(V.Local.sSeenBin,V.Local.sKey,V.Local.sNext)
+				V.Local.sSeenBin.Set(V.Local.sNext)
+				V.Local.sSafe.Set(V.Local.sPack.Trim)
+				V.Local.sSafe.Set(V.Local.sSafe.PSQLFriendly)
+				F.Intrinsic.String.Build("SELECT RTRIM(BIN) AS BIN FROM BOL_PACK_DTL WHERE PCK_NO = '{0}' AND RTRIM(BIN) <> '' ORDER BY BIN",V.Local.sSafe,V.Local.sSQL)
+				F.Intrinsic.Control.If(V.DataTable.dtCtBin.Exists,=,True)
+					F.Data.DataTable.Close("dtCtBin")
 				F.Intrinsic.Control.EndIf
-			F.Intrinsic.Control.EndIf
-			F.Intrinsic.Control.If(V.Local.bSeen,=,True)
+				F.Data.Datatable.CreateFromSQL("dtCtBin","con",V.Local.sSQL)
+				V.Local.sPackLetter.Set("")
+				V.Local.sBin.Set("")
+				F.Intrinsic.Control.If(V.DataTable.dtCtBin.RowCount,>,0)
+					F.Intrinsic.Control.For(V.Local.iBin,0,V.DataTable.dtCtBin.RowCount--,1)
+						V.Local.sThis.Set(V.DataTable.dtCtBin(V.Local.iBin).BIN!FieldValTrim)
+						F.Intrinsic.Control.If(V.Local.sBin,=,"")
+							V.Local.sBin.Set(V.Local.sThis)
+						F.Intrinsic.Control.EndIf
+						F.Intrinsic.String.Left(V.Local.sThis,1,V.Local.sLetter)
+						V.Local.sLetter.Set(V.Local.sLetter.UCase)
+						F.Intrinsic.Control.If(V.Local.sLetter,=,"L")
+							V.Local.bSeen.Set(True)
+						F.Intrinsic.Control.Else
+							F.Intrinsic.Control.If(V.Local.sLetter,=,"D")
+								V.Local.bSeen.Set(True)
+							F.Intrinsic.Control.Else
+								F.Intrinsic.Control.If(V.Local.sLetter,=,"E")
+									V.Local.bSeen.Set(True)
+								F.Intrinsic.Control.Else
+									'POC on this system: RECV bins start with R.
+									F.Intrinsic.Control.If(V.Local.sLetter,=,"R")
+										V.Local.bSeen.Set(True)
+									F.Intrinsic.Control.Else
+										V.Local.bSeen.Set(False)
+									F.Intrinsic.Control.EndIf
+								F.Intrinsic.Control.EndIf
+							F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.If(V.Local.bSeen,=,True)
+							F.Intrinsic.Control.If(V.Local.sPackLetter,=,"")
+								V.Local.sPackLetter.Set(V.Local.sLetter)
+							F.Intrinsic.Control.Else
+								F.Intrinsic.Control.If(V.Local.sLetter,<>,V.Local.sPackLetter)
+									F.Data.DataTable.Close("dtCtBin")
+									F.Intrinsic.String.Build("Packing list {0} is staged in more than one building. Send one building at a time.",V.Local.sPack,V.Local.sError)
+									F.Intrinsic.UI.Msgbox(V.Local.sError)
+									F.Intrinsic.Control.ExitSub
+								F.Intrinsic.Control.EndIf
+							F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.Next(V.Local.iBin)
+				F.Intrinsic.Control.EndIf
+				F.Data.DataTable.Close("dtCtBin")
+				F.Intrinsic.Control.If(V.Local.sPackLetter,=,"")
+					F.Intrinsic.Control.If(V.Local.sBin,=,"")
+						F.Intrinsic.String.Build("Packing list {0} has no pallet bin, so the ship-from building is not known.",V.Local.sPack,V.Local.sError)
+					F.Intrinsic.Control.Else
+						F.Intrinsic.String.Build("The staged pallet bin on packing list {0} is {1}. It does not start with L, D, E, or R, so the ship-from building is not known.",V.Local.sPack,V.Local.sBin,V.Local.sError)
+					F.Intrinsic.Control.EndIf
+					F.Intrinsic.UI.Msgbox(V.Local.sError)
+					F.Intrinsic.Control.ExitSub
+				F.Intrinsic.Control.EndIf
 				F.Intrinsic.Control.If(V.Local.sOrigin,=,"")
-					V.Local.sOrigin.Set(V.Local.sLetter)
+					V.Local.sOrigin.Set(V.Local.sPackLetter)
 				F.Intrinsic.Control.Else
-					F.Intrinsic.Control.If(V.Local.sLetter,<>,V.Local.sOrigin)
-						F.Intrinsic.UI.Msgbox("The checked lines start in more than one building. Send one building at a time.")
+					F.Intrinsic.Control.If(V.Local.sPackLetter,<>,V.Local.sOrigin)
+						F.Intrinsic.UI.Msgbox("The staged pallets on this load are in more than one building. Send one building at a time.")
 						F.Intrinsic.Control.ExitSub
 					F.Intrinsic.Control.EndIf
 				F.Intrinsic.Control.EndIf
@@ -15523,60 +17502,90 @@ Program.Sub.Click_Send_ControlTower.Start
 			F.Intrinsic.Control.EndIf
 		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.Control.If(V.Local.sStaged,=,"No")
+		V.Local.nSumP.Set(0)
+		V.Local.nSumW.Set(0)
+		F.Intrinsic.Control.For(V.Local.i,0,V.Local.sSel.UBound)
+			V.Local.sPallets.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).Est Container Qty!FieldValTrim)
+			F.Intrinsic.Math.IsNumeric(V.Local.sPallets,V.Local.bNum)
+			F.Intrinsic.Control.If(V.Local.bNum,=,True)
+				V.Local.nOne.Set(V.Local.sPallets)
+				F.Intrinsic.Math.Add(V.Local.nSumP,V.Local.nOne,V.Local.nSumP)
+			F.Intrinsic.Control.EndIf
+			V.Local.sWeight.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).Est Packaged Weight!FieldValTrim)
+			F.Intrinsic.Math.IsNumeric(V.Local.sWeight,V.Local.bNum)
+			F.Intrinsic.Control.If(V.Local.bNum,=,True)
+				V.Local.nOne.Set(V.Local.sWeight)
+				F.Intrinsic.Math.Add(V.Local.nSumW,V.Local.nOne,V.Local.nSumW)
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.If(V.Local.sWhen,=,"")
 		F.Intrinsic.UI.Msgbox("This load needs a ship date before it can be sent.")
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.If(V.Local.sOrigin,=,"")
-		F.Intrinsic.UI.Msgbox("The first bin on this load does not start with L, D, or E, so the ship-from building is not Lewisville, Denton, or Denton 2.")
-		F.Intrinsic.Control.ExitSub
-	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Local.sShip,=,"")
-		F.Intrinsic.UI.Msgbox("This load needs a Walmart ship-to before it can be sent.")
-		F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.If(V.Local.sStaged,=,"Yes")
+			F.Intrinsic.UI.Msgbox("This load is staged, but the pallet bin does not show the ship-from building.")
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.String.Len(V.Local.sPo,V.Local.iLen)
 	F.Intrinsic.Control.If(V.Local.iLen,>,500)
 		F.Intrinsic.UI.Msgbox("The customer PO list is longer than Control Tower accepts. Shorten the POs on this load.")
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Local.sOrigin,=,"L")
-		V.Local.sOriginName.Set("L Lewisville")
+	F.Intrinsic.Control.If(V.Local.sOrigin,<>,"")
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"L")
+			V.Local.sOriginName.Set("L Lewisville")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"D")
+			V.Local.sOriginName.Set("D Denton")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"E")
+			V.Local.sOriginName.Set("E Denton 2")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"R")
+			V.Local.sOriginName.Set("R Receiving")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.CallSub(Ct_FindContact,"sCode",V.Local.sOrigin)
+		F.Intrinsic.Control.If(V.Global.bCtContact,=,False)
+			F.Intrinsic.UI.Msgbox(V.Global.sCtMessage)
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtPhone.Trim,=,"")
+			F.Intrinsic.String.Build("The contact line for {0} needs a phone.",V.Local.sOrigin,V.Local.sError)
+			F.Intrinsic.UI.Msgbox(V.Local.sError)
+			F.Intrinsic.Control.ExitSub
+		F.Intrinsic.Control.EndIf
+		V.Global.sCtOFirst.Set(V.Global.sCtFirst)
+		V.Global.sCtOLast.Set(V.Global.sCtLast)
+		V.Global.sCtOPhone.Set(V.Global.sCtPhone)
+		V.Global.sCtOEmail.Set(V.Global.sCtEmail)
+		F.Intrinsic.Control.If(V.Local.sOrigin,=,"R")
+			'POC on this system: QA has no Denton location. Receiving is sent as Lewisville 81579000.
+			V.Local.sOrigin.Set("81579000")
+			V.Local.sOriginName.Set("81579000 Lewisville")
+		F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Local.sOrigin,=,"D")
-		V.Local.sOriginName.Set("D Denton")
-	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Local.sOrigin,=,"E")
-		V.Local.sOriginName.Set("E Denton 2")
-	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.CallSub(Ct_FindContact,"sCode",V.Local.sOrigin)
+	V.Local.sContact.Set("Walmart")
+	F.Intrinsic.Control.CallSub(Ct_FindContact,"sCode",V.Local.sContact)
 	F.Intrinsic.Control.If(V.Global.bCtContact,=,False)
 		F.Intrinsic.UI.Msgbox(V.Global.sCtMessage)
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
 	F.Intrinsic.Control.If(V.Global.sCtPhone.Trim,=,"")
-		F.Intrinsic.String.Build("The contact line for {0} needs a phone.",V.Local.sOrigin,V.Local.sError)
-		F.Intrinsic.UI.Msgbox(V.Local.sError)
-		F.Intrinsic.Control.ExitSub
-	F.Intrinsic.Control.EndIf
-	V.Global.sCtOFirst.Set(V.Global.sCtFirst)
-	V.Global.sCtOLast.Set(V.Global.sCtLast)
-	V.Global.sCtOPhone.Set(V.Global.sCtPhone)
-	V.Global.sCtOEmail.Set(V.Global.sCtEmail)
-	F.Intrinsic.Control.CallSub(Ct_FindContact,"sCode",V.Local.sShip)
-	F.Intrinsic.Control.If(V.Global.bCtContact,=,False)
-		F.Intrinsic.UI.Msgbox(V.Global.sCtMessage)
-		F.Intrinsic.Control.ExitSub
-	F.Intrinsic.Control.EndIf
-	F.Intrinsic.Control.If(V.Global.sCtPhone.Trim,=,"")
-		F.Intrinsic.String.Build("The contact line for {0} needs a phone.",V.Local.sShip,V.Local.sError)
-		F.Intrinsic.UI.Msgbox(V.Local.sError)
+		F.Intrinsic.UI.Msgbox("The Walmart destination contact needs a phone.")
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
 	V.Global.sCtDFirst.Set(V.Global.sCtFirst)
 	V.Global.sCtDLast.Set(V.Global.sCtLast)
 	V.Global.sCtDPhone.Set(V.Global.sCtPhone)
 	V.Global.sCtDEmail.Set(V.Global.sCtEmail)
+	F.Intrinsic.Control.If(V.Local.sShip.Trim,=,"")
+		F.Intrinsic.UI.Msgbox("This load needs a Ship To ID. That ID is the Walmart store number sent to Control Tower.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
 	F.Intrinsic.String.Format(V.Local.nSumP,"0.##",V.Local.sPallets)
 	F.Intrinsic.String.Format(V.Local.nSumW,"0.##",V.Local.sWeight)
 	F.Intrinsic.Control.If(V.Local.nSumP,>,12)
@@ -15641,7 +17650,95 @@ Program.Sub.Click_Send_ControlTower.Start
 		Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Staged","ReadOnly",True)
 		V.Global.sCtGridBound.Set("Y")
 	F.Intrinsic.Control.EndIf
-	F.Intrinsic.String.Build("Load {0}. Check the pallet count and weight. More than 12 pallets is a full truck and can be sent before the load is picked. Press Enter in a cell you change, then Send.",V.Local.sLoad,V.Local.sNext)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Origin","Caption","Ship from")
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Pallets","AllowEdit",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Pallets","ReadOnly",True)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Pallets","CellBackColor","White")
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Pallets","CellForeColor","Black")
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Weight","AllowEdit",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Weight","ReadOnly",True)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Weight","CellBackColor","White")
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Weight","CellForeColor","Black")
+	Gui.frmCt.GsGCCt.TabStop(False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Load","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Pallets","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Weight","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Mode","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Description","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","ShipDate","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Origin","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","ShipTo","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","POs","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Staged","TabStop",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Description","CellBackColor","LightYellow")
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Description","CellForeColor","Black")
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Origin","AllowEdit",False)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Origin","ReadOnly",True)
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Origin","CellBackColor","White")
+	Gui.frmCt.GsGCCt.SetColumnProperty("gvCt","Origin","CellForeColor","Black")
+	V.Local.dHotLim.Declare(Date)
+	V.Local.sHotLim.Declare(String)
+	F.Intrinsic.Date.DateAdd("D",1,V.Ambient.Date,V.Local.dHotLim)
+	V.Local.sHotLim.Set(V.Local.dHotLim.FormatYYYY-MM-DD)
+	F.Intrinsic.Control.If(V.Local.sWhen,<=,V.Local.sHotLim)
+		Gui.frmCt.lblCtHot.Caption("Hot load: ship date is today or tomorrow. Control Tower treats a pickup within 24 hours as hot.")
+		Gui.frmCt.lblCtHot.Visible(True)
+	F.Intrinsic.Control.Else
+		Gui.frmCt.lblCtHot.Caption("")
+		Gui.frmCt.lblCtHot.Visible(False)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sStaged,=,"Yes")
+		F.Intrinsic.String.Build("Load {0}. Type the pallet count and weight in the boxes. Tab out of the pallet box and the flag updates. More than 12 pallets is a full truck.",V.Local.sLoad,V.Local.sNext)
+	F.Intrinsic.Control.Else
+		F.Intrinsic.Control.If(V.Local.nSumP,>,12)
+		F.Intrinsic.String.Build("Load {0}. This load is not staged. Type the pallet count and weight in the boxes. Pick the ship-from building, or type Lewisville, Denton, Denton 2, or Receiving.",V.Local.sLoad,V.Local.sNext)
+	F.Intrinsic.Control.Else
+		F.Intrinsic.String.Build("Load {0}. Type more than 12 pallets in the box to send this load before it is staged. Pick the ship-from building, or type it.",V.Local.sLoad,V.Local.sNext)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtFromList,<>,"Y")
+		Gui.frmCt.cboCtFrom.AddItem("Lewisville")
+		Gui.frmCt.cboCtFrom.AddItem("Denton")
+		Gui.frmCt.cboCtFrom.AddItem("Denton 2")
+		Gui.frmCt.cboCtFrom.AddItem("Receiving")
+		V.Global.sCtFromList.Set("Y")
+	F.Intrinsic.Control.EndIf
+	Gui.frmCt.cboCtFrom.Text("")
+	F.Intrinsic.Control.If(V.Local.sOrigin,=,"L")
+		Gui.frmCt.cboCtFrom.Text("Lewisville")
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sOrigin,=,"D")
+		Gui.frmCt.cboCtFrom.Text("Denton")
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sOrigin,=,"E")
+		Gui.frmCt.cboCtFrom.Text("Denton 2")
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sOrigin,=,"R")
+		Gui.frmCt.cboCtFrom.Text("Receiving")
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sStaged,=,"Yes")
+		Gui.frmCt.cboCtFrom.Enabled(False)
+	F.Intrinsic.Control.Else
+		Gui.frmCt.cboCtFrom.Enabled(True)
+	F.Intrinsic.Control.EndIf
+	Gui.frmCt.txtCtPallets.TabIndex(1)
+	Gui.frmCt.txtCtPallets.TabStop(True)
+	Gui.frmCt.txtCtWeight.TabIndex(2)
+	Gui.frmCt.txtCtWeight.TabStop(True)
+	Gui.frmCt.cboCtFrom.TabIndex(3)
+	Gui.frmCt.cboCtFrom.TabStop(True)
+	Gui.frmCt.cmdCtSend.TabIndex(4)
+	Gui.frmCt.cmdCtSend.TabStop(True)
+	Gui.frmCt.cmdCtCancel.TabIndex(5)
+	Gui.frmCt.cmdCtCancel.TabStop(True)
+	Gui.frmCt.GsGCCt.TabStop(False)
+	Gui.frmCt.txtCtPallets.Text(V.Local.sPallets)
+	Gui.frmCt.txtCtWeight.Text(V.Local.sWeight)
+	Gui.frmCt.lblCtMode.Caption(V.Local.sMode)
+	Gui.frmCt.txtCtPallets.Locked(False)
+	Gui.frmCt.txtCtPallets.Enabled(True)
+	Gui.frmCt.txtCtWeight.Locked(False)
+	Gui.frmCt.txtCtWeight.Enabled(True)
 	Gui.frmCt.lblCt.Caption(V.Local.sNext)
 	Gui.frmCt..Show
 	Gui.frmCt..AlwaysOnTop(True)
@@ -15689,12 +17786,8 @@ Program.Sub.Click_Sync_ControlTower.Start
 	V.Local.sThis.Declare(String)
 	V.Local.sId.Declare(String)
 	V.Local.sNext.Declare(String)
+	V.Local.q.Declare(String)
 	V.Local.i.Declare(Long)
-	F.Intrinsic.Control.CallSub(Ct_CompanyOk)
-	F.Intrinsic.Control.If(V.Global.bCtCompany,=,False)
-		F.Intrinsic.UI.Msgbox("Control Tower is not used for this company.")
-		F.Intrinsic.Control.ExitSub
-	F.Intrinsic.Control.EndIf
 	F.Data.DataTable.AcceptChanges("dtLoad")
 	F.Intrinsic.Control.CallSub(MarkVisibleRows,"DT","dtLoad","GSGC","GsGCLoad","GV","gvLoad")
 	F.Data.Datatable.Select("dtLoad","[VISROW] = 1 AND [SELECT] = 1 AND [LOAD NUMBER] <> 0 AND [LOAD NUMBER] <> 9999",V.Local.sSel)
@@ -15721,6 +17814,11 @@ Program.Sub.Click_Sync_ControlTower.Start
 		F.Intrinsic.UI.Msgbox("Send this load to Control Tower before syncing it.")
 		F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.EndIf
+	V.Local.q.Set(V.Ambient.DblQuote)
+	F.Intrinsic.String.Replace(V.Local.sId,V.Local.q,"",V.Local.sNext)
+	V.Local.sId.Set(V.Local.sNext)
+	F.Intrinsic.String.Trim(V.Local.sId,V.Local.sNext)
+	V.Local.sId.Set(V.Local.sNext)
 	V.Global.sCtLoad.Set(V.Local.sLoad)
 	V.Global.sCtId.Set(V.Local.sId)
 	F.Intrinsic.Control.CallSub(Ct_Token)
@@ -15748,14 +17846,153 @@ Program.Sub.Click_Sync_ControlTower.Start
 	F.Intrinsic.Control.ExitSub
 	F.Intrinsic.Control.Label("Click_Sync_Err")
 	F.Intrinsic.Control.CallSub(Ct_DropToken)
-	F.Intrinsic.String.Build("Sync load status did not finish. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.String.Build("Sync Load Status with Control Tower did not finish. {0}",V.Ambient.ErrorDescription,V.Local.sError)
 	F.Intrinsic.UI.Msgbox(V.Local.sError)
 	F.Intrinsic.Control.ClearErrors
 Program.Sub.Click_Sync_ControlTower.End
 
+Program.Sub.Click_Cancel_ControlTower.Start
+	F.Intrinsic.Control.SetErrorHandler("Click_Cancel_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String)
+	V.Local.sSel.Declare(String)
+	V.Local.sLoad.Declare(String)
+	V.Local.sThis.Declare(String)
+	V.Local.sId.Declare(String)
+	V.Local.sNext.Declare(String)
+	V.Local.sAsk.Declare(String)
+	V.Local.sReason.Declare(String)
+	V.Local.sNote.Declare(String)
+	V.Local.sBody.Declare(String)
+	V.Local.sUrl.Declare(String)
+	V.Local.sOb.Declare(String)
+	V.Local.sCb.Declare(String)
+	V.Local.q.Declare(String)
+	V.Local.i.Declare(Long)
+	V.Local.iLen.Declare(Long)
+	V.Local.iYes.Declare(Long)
+	V.Local.bAgain.Declare(Boolean,False)
+	F.Data.DataTable.AcceptChanges("dtLoad")
+	F.Intrinsic.Control.CallSub(MarkVisibleRows,"DT","dtLoad","GSGC","GsGCLoad","GV","gvLoad")
+	F.Data.Datatable.Select("dtLoad","[VISROW] = 1 AND [SELECT] = 1 AND [LOAD NUMBER] <> 0 AND [LOAD NUMBER] <> 9999",V.Local.sSel)
+	F.Intrinsic.Control.If(V.Local.sSel,=,"***NORETURN***")
+		F.Intrinsic.UI.Msgbox("Check one load on this tab, then try again.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Split(V.Local.sSel,"*!*",V.Local.sSel)
+	V.Local.sLoad.Set("")
+	V.Local.sId.Set("")
+	F.Intrinsic.Control.For(V.Local.i,0,V.Local.sSel.UBound)
+		V.Local.sThis.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).LOAD NUMBER!FieldValTrim)
+		F.Intrinsic.Control.If(V.Local.sLoad,=,"")
+			V.Local.sLoad.Set(V.Local.sThis)
+			V.Local.sId.Set(V.DataTable.dtLoad(V.Local.sSel(V.Local.i)).Carrier Load Number!FieldValTrim)
+		F.Intrinsic.Control.Else
+			F.Intrinsic.Control.If(V.Local.sThis,<>,V.Local.sLoad)
+				F.Intrinsic.UI.Msgbox("Check one load at a time.")
+				F.Intrinsic.Control.ExitSub
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.Next(V.Local.i)
+	F.Intrinsic.Control.If(V.Local.sId,=,"")
+		F.Intrinsic.UI.Msgbox("Send this load to Control Tower before cancelling it.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.q.Set(V.Ambient.DblQuote)
+	F.Intrinsic.String.Replace(V.Local.sId,V.Local.q,"",V.Local.sNext)
+	V.Local.sId.Set(V.Local.sNext)
+	F.Intrinsic.String.Trim(V.Local.sId,V.Local.sNext)
+	V.Local.sId.Set(V.Local.sNext)
+	F.Intrinsic.String.Build("Cancel load {0} in Control Tower?",V.Local.sLoad,V.Local.sAsk)
+	F.Intrinsic.UI.Msgbox(V.Local.sAsk,"Cancel in Control Tower",V.Enum.MsgBoxStyle!YesNo,V.Local.iYes)
+	F.Intrinsic.Control.If(V.Local.iYes,<>,V.Enum.MsgBoxResult!Yes)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.UI.InputBox("Reason, or leave this blank.","Cancel in Control Tower","",V.Local.sReason)
+	F.Intrinsic.Control.If(V.Local.sReason,=,"***CANCEL***")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.CallSub(Ct_Clean,"sIn",V.Local.sReason)
+	V.Local.sReason.Set(V.Global.sCtClean)
+	F.Intrinsic.String.Len(V.Local.sReason,V.Local.iLen)
+	F.Intrinsic.Control.If(V.Local.iLen,>,1000)
+		F.Intrinsic.UI.Msgbox("Shorten the reason to 1,000 characters.")
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Global.sCtLoad.Set(V.Local.sLoad)
+	V.Global.sCtId.Set(V.Local.sId)
+	F.Intrinsic.Control.CallSub(Ct_Token)
+	F.Intrinsic.Control.If(V.Global.bCtOk,=,False)
+		F.Intrinsic.UI.Msgbox(V.Global.sCtMessage)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+	V.Local.sOb.Set("{")
+	V.Local.sCb.Set("}")
+	F.Intrinsic.Control.If(V.Local.sReason,=,"")
+		F.Intrinsic.String.Concat(V.Local.sOb,V.Local.sCb,V.Local.sBody)
+	F.Intrinsic.Control.Else
+		F.Intrinsic.String.Build("{0}{1}Reason{1}:{1}{2}{1}{3}",V.Local.sOb,V.Local.q,V.Local.sReason,V.Local.sCb,V.Local.sBody)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0}/api/integration/v1/supplier/loads/{1}/cancel",V.Global.sCtHost,V.Local.sId,V.Local.sUrl)
+	F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","POST","sBody",V.Local.sBody,"sToken",V.Global.sCtToken,"sExtra","")
+	F.Intrinsic.Control.If(V.Global.sCtCode,=,"401")
+		F.Intrinsic.Control.CallSub(Ct_DropToken)
+		F.Intrinsic.Control.CallSub(Ct_Token)
+		F.Intrinsic.Control.If(V.Global.bCtOk,=,True)
+			F.Intrinsic.Control.CallSub(Ct_Curl,"sUrl",V.Local.sUrl,"sMethod","POST","sBody",V.Local.sBody,"sToken",V.Global.sCtToken,"sExtra","")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtCode,=,"401")
+			F.Intrinsic.Control.CallSub(Ct_DropToken)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Global.sCtCode,=,"200")
+		F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/JSON/AlreadyCancelled")
+		F.Intrinsic.Control.If(V.Global.sCtJson.Trim,=,"")
+			F.Intrinsic.Control.CallSub(Ct_JsonGet,"sPath","/AlreadyCancelled")
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Global.sCtJson.Trim.UCase,=,"TRUE")
+			V.Local.bAgain.Set(True)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.If(V.Local.bAgain,=,True)
+			V.Global.sCtMessage.Set("This load was already cancelled in Control Tower.")
+		F.Intrinsic.Control.Else
+			V.Global.sCtMessage.Set("Cancelled in Control Tower.")
+		F.Intrinsic.Control.EndIf
+		V.Local.sNote.Set("Cancelled in Control Tower")
+		F.Intrinsic.Control.If(V.Local.sReason,<>,"")
+			F.Intrinsic.String.Build("{0} | {1}",V.Local.sNote,V.Local.sReason,V.Local.sNext)
+			V.Local.sNote.Set(V.Local.sNext)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.CallSub(Ct_SaveLoad,"sLoadNo",V.Local.sLoad,"sId",V.Local.sId,"sStatus","Cancelled","sPro","","sPickup","","sFixture","","sScac","","sName",V.Local.sNote)
+	F.Intrinsic.Control.Else
+		F.Intrinsic.Control.If(V.Global.sCtCode,=,"403")
+			V.Global.sCtMessage.Set("Cancel is not turned on for this Control Tower account. Nothing on the load was changed.")
+		F.Intrinsic.Control.Else
+			F.Intrinsic.Control.If(V.Global.sCtCode,=,"409")
+				V.Global.sCtMessage.Set("Control Tower will not cancel this load because it has been confirmed. Nothing on the load was changed.")
+			F.Intrinsic.Control.Else
+				F.Intrinsic.Control.If(V.Global.sCtCode,=,"404")
+					V.Global.sCtMessage.Set("Control Tower does not have this load. Nothing on the load was changed.")
+				F.Intrinsic.Control.Else
+					F.Intrinsic.Control.CallSub(Ct_ShortBody)
+					F.Intrinsic.String.Build("Control Tower did not cancel this load. {0} {1}",V.Global.sCtCode,V.Global.sCtShort,V.Global.sCtMessage)
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Trim(V.Global.sCtMessage,V.Global.sCtMessage)
+	F.Intrinsic.UI.Msgbox(V.Global.sCtMessage)
+	F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.Label("Click_Cancel_Err")
+	F.Intrinsic.Control.CallSub(Ct_DropToken)
+	F.Intrinsic.String.Build("Cancel in Control Tower did not finish. {0}",V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.ClearErrors
+Program.Sub.Click_Cancel_ControlTower.End
+
 Program.Sub.Comments.Start
 ${$0$}$$}$$}$12:00:00 AM$}$False
 ${$5$}$2.0.0.0$}$2
-${$6$}$bstevens$}$20261120092531277$}$CursorSigned
-${$7$}$File Version:1.0.20261120172531.0
+${$6$}$bstevens$}$20261217114802884$}$CursorSigned
+${$7$}$File Version:1.0.20261217194802.0
 Program.Sub.Comments.End
