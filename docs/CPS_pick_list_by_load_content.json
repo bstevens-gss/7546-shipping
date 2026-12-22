@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "customer_name": "Central Plains Steel",
+    "customer_abbreviation": "CPS",
+    "project_title": "Custom Pick List by Load",
+    "classification": "Type B T&M",
+    "is_modification": false
+  },
+  "section1_description": {
+    "executive_summary": [
+      "Central Plains Steel will receive a custom Pick List MRP and a change to the printed pick list by load. The MRP writes the lot, bin, heat, and serial rows for each load-plan line that is ready to pick and is not already picked. The printed pick list shows those rows, includes the shipping comments already on their pick list, and keeps the orders on that load together. Printing a load prints that load.",
+      "This is a good faith estimate, and time is billed as used."
+    ],
+    "assumptions": [
+      "GS Mobile is not changed. The stock Pick List MRP program is not started.",
+      "A line with stock allocated to it shows only those allocated rows. A line with nothing allocated shows free on-hand for that part and location, including rows past the open quantity. Stock already allocated stays off that list. That includes a sales order, a work order, a customer, a user, a staged shipment, a purchase, a consignment, and any row marked allocated. A partly allocated line does not also list free stock.",
+      "Shipping comments are the comments already printed on their pick list. The report shows that text and does not change the comments.",
+      "Printing is one load at a time, from the load that was printed. A single print of every ready load is not part of this work.",
+      "Load numbers and picker assignment stay as they are. Running the MRP again replaces the lot rows only.",
+      "A sales order line is not placed on two shipments. Putting the same lot on two shipments of the same sales order line is not part of this work."
+    ],
+    "prerequisites": [
+      "Load planning is in use, and loads are assigned before the pick list is rebuilt.",
+      "They print the load pick list from the load tab.",
+      "A line is marked ready to pick, and is not marked picked, before the MRP includes it.",
+      "The company group ID is 7546_CPS. The group description is 7546_PickListMRP_CPS. Nobody has to be a member of the group."
+    ]
+  },
+  "section2_specifications": {
+    "scope_items": [
+      {
+        "number": 1,
+        "title": "Custom Pick List MRP",
+        "description": "Pick List MRP runs this program in place of the stock program and rewrites the lot rows for load-plan lines that are ready to pick and are not already picked.",
+        "sub_items": [
+          "A line with stock allocated to it gets only those allocated lot, bin, heat, and serial rows.",
+          "A line with nothing allocated gets free on-hand for that part and location, including rows past the open quantity. Allocated stock stays off that list.",
+          "A partly allocated line does not also list free stock.",
+          "A line marked picked is cleared. Running it again replaces the previous lot rows. Load numbers and picker assignment stay on the load."
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Printed pick list by load",
+        "description": "The printed load pick list shows the lot rows the MRP wrote for the load that was printed.",
+        "sub_items": [
+          "Each line shows the lot, bin, heat, serial, and quantity written for that load.",
+          "The order shows the shipping comments already printed on their pick list.",
+          "Orders on the same load print together when they fit. The next load starts on a new page.",
+          "The print uses the load that was selected."
+        ]
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "D-01",
+        "deliverable": "Custom Pick List MRP",
+        "type": "GAB",
+        "description": "PickListMRP_CPS.g2u writes the lot rows and runs in place of the stock Pick List MRP."
+      },
+      {
+        "id": "D-02",
+        "deliverable": "Printed pick list by load",
+        "type": "Crystal",
+        "description": "ShippingDashPicklist_Load_CPS.rpt prints those lot rows, the shipping comments already on their pick list, and the orders on that load together."
+      },
+      {
+        "id": "D-03",
+        "deliverable": "Handoff notes",
+        "type": "Documentation",
+        "description": "Notes for the lot rule, the ready-to-pick flags, and how the load pick list pages."
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-01",
+        "title": "Allocated line",
+        "reference": "Scope item 1",
+        "objective": "A sales order line with stock allocated to it shows only those allocated lot rows.",
+        "steps": [
+          "Allocate one or more lot, bin, heat, or serial rows to a sales order line on a load.",
+          "Leave other on-hand rows for the same part and location unallocated.",
+          "Mark the line ready to pick and leave it not picked.",
+          "Run Pick List MRP.",
+          "Print the pick list for that load."
+        ],
+        "expected_results": [
+          "The line lists only the allocated lot, bin, heat, and serial rows.",
+          "Free on-hand rows for that part and location are not listed."
+        ]
+      },
+      {
+        "id": "TC-02",
+        "title": "Unallocated line",
+        "reference": "Scope item 1",
+        "objective": "A sales order line with nothing allocated to it shows free on-hand, including quantity past the open quantity, and leaves allocated stock off.",
+        "steps": [
+          "Use a sales order line on a load that has no stock allocated to it.",
+          "Confirm free on-hand quantity for that part and location is greater than the open quantity.",
+          "Have other stock for that part and location allocated to a sales order, a work order, a customer, a user, a staged shipment, a purchase, or a consignment, and include a row that is marked allocated.",
+          "Mark the line ready to pick and leave it not picked.",
+          "Run Pick List MRP.",
+          "Print the pick list for that load."
+        ],
+        "expected_results": [
+          "Free on-hand lot, bin, heat, and serial rows for that part and location are listed.",
+          "The listed quantity is not cut off at the open quantity.",
+          "Allocated stock for that part and location is not listed."
+        ]
+      },
+      {
+        "id": "TC-03",
+        "title": "Picked line is cleared",
+        "reference": "Scope item 1",
+        "objective": "A line marked picked does not keep lot rows after Pick List MRP runs.",
+        "steps": [
+          "Use a load-plan line that already has lot rows.",
+          "Mark that line picked.",
+          "Run Pick List MRP.",
+          "Print the pick list for that load."
+        ],
+        "expected_results": [
+          "The lot rows for that line are cleared.",
+          "The load number and the picker assignment are unchanged."
+        ]
+      },
+      {
+        "id": "TC-04",
+        "title": "One load prints together",
+        "reference": "Scope item 2",
+        "objective": "Orders on the printed load share the page, and the shipping comments from their current pick list are on the order.",
+        "steps": [
+          "Put two sales orders on one load, each ready to pick and not picked.",
+          "Confirm those orders have the shipping comments their current pick list prints.",
+          "Run Pick List MRP.",
+          "Print the pick list for that load."
+        ],
+        "expected_results": [
+          "The lot rows on the print match the rows written for those lines.",
+          "Both orders print together when they fit on one page.",
+          "Each order shows the same shipping-comment text their current pick list prints."
+        ]
+      },
+      {
+        "id": "TC-05",
+        "title": "The printed load is the selected load",
+        "reference": "Scope item 2",
+        "objective": "Printing from one load prints that load, and the next load starts on a new page.",
+        "steps": [
+          "Prepare two loads that are both ready to pick.",
+          "Print the pick list from the first load.",
+          "Print the pick list from the second load."
+        ],
+        "expected_results": [
+          "The first print contains the first load only.",
+          "The second print contains the second load only.",
+          "Orders from the second load are not added onto the page of the first load."
+        ]
+      }
+    ]
+  },
+  "section3_technical": {
+    "content_blocks": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Lot rows"
+      },
+      {
+        "type": "sub_heading",
+        "number": "3.1",
+        "title": "What the MRP writes",
+        "paragraphs": [
+          "PickListMRP_CPS.g2u runs in place of the stock Pick List MRP when the company group ID is 7546_CPS. A group ID is 8 characters. The description is 7546_PickListMRP_CPS, and the characters after 7546_ name the script. Nobody has to be a member of the group. The stock program is not started.",
+          "The script rewrites LOAD_PLAN_ITEMS for load-plan lines that are ready to pick and are not marked picked. A line marked picked has its LOAD_PLAN_ITEMS rows cleared. LOAD_PLAN keeps the load number and the picker assignment."
+        ],
+        "bullets": [
+          "A line with stock allocated to it gets only those allocated lot, bin, heat, and serial rows.",
+          "A line with nothing allocated gets free on-hand for that part and location, including rows past the open quantity. Allocated stock stays off that list. That is stock reserved to a sales order, a work order, a customer, a user, a staged shipment, a purchase, or a consignment, and any row marked allocated.",
+          "A partly allocated line does not also list free stock.",
+          "Running the script again replaces the previous LOAD_PLAN_ITEMS rows for those lines."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Printed pick list"
+      },
+      {
+        "type": "sub_heading",
+        "number": "3.2",
+        "title": "ShippingDashPicklist_Load_CPS.rpt",
+        "paragraphs": [
+          "The CPS pick list is BUSINT\\custom\\ShippingDashPicklist_Load_CPS.rpt. It is the load pick list with the shipping comments added. The load tab prints that file when the group ID is 7546_CPS. Any other company still prints report 95. The print passes the load on the selected row. It does not print every selected load.",
+          "Shipping comments are the TEXT rows on V_ORDER_HF_TEXT for that sales order, the same comments their current pick list already prints. ShippingDashPicklist_Load_CPS.rpt shows that text on the order. It does not change the comments.",
+          "On ShippingDashPicklist_Load_CPS.rpt, the page break on the sales order is turned off so the orders on one load share the page when they fit. The next load starts on a new page. When the print is one load, that load is the whole print."
+        ],
+        "bullets": []
+      },
+      {
+        "type": "table",
+        "columns": ["Data", "Use"],
+        "rows": [
+          ["LOAD_PLAN", "Load number and picker assignment. The MRP does not rewrite these."],
+          ["LOAD_PLAN_ITEMS", "Lot, bin, heat, serial, and quantity written by PickListMRP_CPS.g2u and printed on ShippingDashPicklist_Load_CPS.rpt."],
+          ["V_ORDER_HF_TEXT", "Sales order header and footer comments. TEXT is the shipping comment their current pick list prints for the order."],
+          ["ShippingDashPicklist_Load_CPS.rpt", "The CPS pick list. The load pick list with the shipping comments added. It prints the load that was selected."]
+        ]
+      }
+    ]
+  },
+  "quote_details": {
+    "line_items": [
+      {
+        "sequence": 1,
+        "type": "GAB",
+        "hours": 8,
+        "rate": 225.0,
+        "total": 1800.0,
+        "description": "Custom Pick List MRP. Write the lot rows."
+      },
+      {
+        "sequence": 2,
+        "type": "GAB",
+        "hours": 3,
+        "rate": 225.0,
+        "total": 675.0,
+        "description": "Launch in place of the stock MRP."
+      },
+      {
+        "sequence": 3,
+        "type": "Crystal",
+        "hours": 4,
+        "rate": 225.0,
+        "total": 900.0,
+        "description": "Printed pick list by load. Shipping comments, and orders on that load together."
+      },
+      {
+        "sequence": 4,
+        "type": "Quality/Testing",
+        "hours": 4,
+        "rate": 225.0,
+        "total": 900.0,
+        "description": "Quality assurance and testing."
+      },
+      {
+        "sequence": 5,
+        "type": "Documentation",
+        "hours": 2,
+        "rate": 225.0,
+        "total": 450.0,
+        "description": "Documentation."
+      }
+    ],
+    "total_hours": 21,
+    "total_amount": 4725.0
+  }
+}

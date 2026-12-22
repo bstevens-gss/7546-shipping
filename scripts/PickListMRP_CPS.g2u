@@ -1,0 +1,128 @@
+﻿' CPS Pick List MRP. Launch this script instead of Picklist_MRP.exe.
+' Ready lines that are not picked get lot rows. A picked line is cleared.
+' A line with stock allocated to it gets only those rows. A line with none gets on-hand rows that are not allocated.
+Program.Sub.Preflight.Start
+Program.External.Include.File("PickListMRPCPS.dll",False)
+V.Global.bError.Declare(Boolean,False)
+V.Global.iCon.Declare(Long,0)
+Program.Sub.Preflight.End
+
+Program.Sub.Main.Start
+F.Intrinsic.Control.SetErrorHandler("Main_Err")
+F.Intrinsic.Control.ClearErrors
+
+V.Local.sError.Declare(String,"")
+V.Local.sSQL.Declare(String,"")
+V.Local.sDir.Declare(String,"")
+V.Local.sPath.Declare(String,"")
+V.Local.sDll.Declare(String,"")
+V.Local.sResult.Declare(String,"")
+V.Local.bDll.Declare(Boolean,False)
+
+F.Intrinsic.UI.InvokeWaitDialog("Pick List MRP is running.")
+
+F.ODBC.Connection!con.OpenCompanyConnection(600)
+
+V.Local.sSQL.Set("SELECT ID, F_LONG FROM OP_HEADER WHERE SEQUENCE = 0 AND ID = 401187")
+F.Data.DataTable.CreateFromSQL("dtOpt","con",V.Local.sSQL,True)
+V.Local.sSQL.Set("SELECT L.ORDER_NO, L.ORDER_LINE, L.ORDER_SUFFIX, O.PART, O.LOCATION, O.QTY_BO, L.PCKLST_DISP_FLAG, L.PICKED FROM LOAD_PLAN L LEFT JOIN ORDER_LINES O ON O.ORDER_NO = L.ORDER_NO AND O.RECORD_NO = L.ORDER_LINE WHERE ISNUMERIC(RTRIM(L.ORDER_SUFFIX)) = 1 AND (L.PICKED = 1 OR (L.PCKLST_DISP_FLAG = 1 AND L.PICKED <> 1))")
+F.Data.DataTable.CreateFromSQL("dtLines","con",V.Local.sSQL,True)
+V.Local.sSQL.Set("SELECT M.PART, M.LOCATION, M.LOT, M.BIN, M.HEAT, M.SERIAL_NUMBER, M.QUANTITY, M.ALLOCATED, M.ALLOC_TYPE FROM ITEM_MASTER M WHERE M.QUANTITY > 0 AND EXISTS (SELECT 1 FROM LOAD_PLAN L LEFT JOIN ORDER_LINES O ON O.ORDER_NO = L.ORDER_NO AND O.RECORD_NO = L.ORDER_LINE WHERE O.PART = M.PART AND O.LOCATION = M.LOCATION AND ISNUMERIC(RTRIM(L.ORDER_SUFFIX)) = 1 AND L.PCKLST_DISP_FLAG = 1 AND L.PICKED <> 1)")
+F.Data.DataTable.CreateFromSQL("dtOnHand","con",V.Local.sSQL,True)
+
+V.Local.sDir.Set(V.Caller.LocalGSSTempDir)
+F.Intrinsic.String.Build("{0}CpsMrp_options.csv",V.Local.sDir,V.Local.sPath)
+F.Data.DataTable.SaveToCSV("dtOpt",V.Local.sPath,True)
+F.Intrinsic.String.Build("{0}CpsMrp_lines.csv",V.Local.sDir,V.Local.sPath)
+F.Data.DataTable.SaveToCSV("dtLines",V.Local.sPath,True)
+F.Intrinsic.String.Build("{0}CpsMrp_items.csv",V.Local.sDir,V.Local.sPath)
+F.Data.DataTable.SaveToCSV("dtOnHand",V.Local.sPath,True)
+
+F.Intrinsic.String.Build("{0}\PickListMRPCPS.dll",V.Ambient.ScriptPath,V.Local.sDll)
+F.Intrinsic.File.Exists(V.Local.sDll,V.Local.bDll)
+F.Intrinsic.Control.If(V.Local.bDll,=,False)
+	F.Intrinsic.String.Build("{0}\PickListMRPCPS.dll",V.Caller.GasDir,V.Local.sDll)
+	F.Intrinsic.File.Exists(V.Local.sDll,V.Local.bDll)
+F.Intrinsic.Control.EndIf
+F.Intrinsic.Control.If(V.Local.bDll,=,False)
+	F.Intrinsic.String.Build("Pick List MRP could not find PickListMRPCPS.dll in {0} or {1}.",V.Ambient.ScriptPath,V.Caller.GasDir,V.Local.sError)
+	F.Intrinsic.UI.CloseWaitDialog
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.CallSub(Cleanup)
+	F.Intrinsic.Control.End
+F.Intrinsic.Control.EndIf
+
+F.Automation.Generic.LoadAssembly(PickListMRPCPS,V.Local.sDll)
+F.Automation.Generic.CreateObject(PickListMRPCPS,CpsMrp.Runner,"mrp")
+F.Automation.Generic.CallMethodReturnVariable(mrp,Execute,V.Local.sDir,V.Local.sResult)
+F.Automation.Generic.DestroyObject("mrp")
+
+F.Intrinsic.Control.If(V.Local.sResult,<>,"WRITE")
+	F.Intrinsic.Control.If(V.Local.sResult,<>,"CLEAR")
+		F.Intrinsic.String.Build("Pick List MRP failed: {0}",V.Local.sResult,V.Local.sError)
+		F.Intrinsic.UI.CloseWaitDialog
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+		F.Intrinsic.Control.CallSub(Cleanup)
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+F.Intrinsic.Control.EndIf
+
+'-- Replace lot rows for ready lines, and clear lines marked picked. Load numbers stay on LOAD_PLAN.
+V.Local.sSQL.Set("DELETE FROM LOAD_PLAN_ITEMS WHERE EXISTS (SELECT 1 FROM LOAD_PLAN L WHERE L.ORDER_NO = LOAD_PLAN_ITEMS.ORDER_NO AND L.ORDER_LINE = LOAD_PLAN_ITEMS.ORDER_LINE AND L.ORDER_SUFFIX = LOAD_PLAN_ITEMS.ORDER_SUFFIX AND ISNUMERIC(RTRIM(L.ORDER_SUFFIX)) = 1 AND (L.PICKED = 1 OR (L.PCKLST_DISP_FLAG = 1 AND L.PICKED <> 1)))")
+F.ODBC.Connection!con.Execute(V.Local.sSQL)
+
+F.Intrinsic.Control.If(V.Local.sResult,=,"WRITE")
+	F.Intrinsic.String.Build("{0}CpsMrp_itembins.csv",V.Local.sDir,V.Local.sPath)
+	F.Data.DataTable.CreateFromCSV("dtItems",V.Local.sPath,"String*!*String*!*String*!*String*!*String*!*String*!*String*!*String*!*String*!*Float*!*String*!*String*!*String",True)
+	F.Intrinsic.Control.CallSub(WriteItems)
+F.Intrinsic.Control.EndIf
+
+F.Intrinsic.UI.CloseWaitDialog
+F.Intrinsic.Control.CallSub(Cleanup)
+F.Intrinsic.Control.End
+
+F.Intrinsic.Control.Label("Main_Err")
+F.Intrinsic.Control.If(V.Ambient.ErrorNumber,<>,0)
+	F.Intrinsic.String.Build("Pick List MRP{0}{0}Subroutine: {1}{0}Error {2}: {3}",V.Ambient.NewLine,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.CloseWaitDialog
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.CallSub(Cleanup)
+	F.Intrinsic.Control.End
+F.Intrinsic.Control.EndIf
+Program.Sub.Main.End
+
+Program.Sub.WriteItems.Start
+F.Intrinsic.Control.SetErrorHandler("WriteItems_Err")
+F.Intrinsic.Control.ClearErrors
+V.Local.sError.Declare(String,"")
+F.Intrinsic.Control.If(V.DataTable.dtItems.RowCount,>,0)
+	F.Data.DataTable.AcceptChanges("dtItems")
+	F.Data.DataTable.SaveToDB("dtItems","con","LOAD_PLAN_ITEMS","ORDER_NO*!*ORDER_LINE*!*ORDER_SUFFIX",128)
+F.Intrinsic.Control.EndIf
+F.Intrinsic.Control.ExitSub
+F.Intrinsic.Control.Label("WriteItems_Err")
+F.Intrinsic.Control.If(V.Ambient.ErrorNumber,<>,0)
+	F.Intrinsic.String.Build("Could not write the lot rows. Error {0}: {1}",V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Local.sError)
+	F.Intrinsic.UI.CloseWaitDialog
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.End
+F.Intrinsic.Control.EndIf
+Program.Sub.WriteItems.End
+
+Program.Sub.Cleanup.Start
+F.Intrinsic.Control.SetErrorHandler("Cleanup_Err")
+F.Intrinsic.Control.ClearErrors
+F.Data.DataTable.Close("dtOpt")
+F.Data.DataTable.Close("dtLines")
+F.Data.DataTable.Close("dtOnHand")
+F.Data.DataTable.Close("dtItems")
+F.ODBC.Connection!con.Close
+F.Intrinsic.Control.ExitSub
+F.Intrinsic.Control.Label("Cleanup_Err")
+Program.Sub.Cleanup.End
+
+Program.Sub.Comments.Start
+${$5$}$2.0.0.0$}$2
+${$6$}$bstevens$}$20261218115926148$}$CursorSigned
+${$7$}$File Version:1.0.20261218195926.0
+Program.Sub.Comments.End
