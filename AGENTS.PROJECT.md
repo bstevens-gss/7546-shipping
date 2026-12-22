@@ -65,6 +65,11 @@ This is the fallback location for memories when no other AGENTS.x.md file is rel
 
 <!-- Add memories below this line -->
 
+### Generated deliverables stay in this workspace
+- Always save generated images, whiteboard flowcharts, PDFs, and similar deliverables inside this workspace (`c:\Users\bstevens\AI\Cursor\7546`), not only in Cursor project asset folders.
+- Shipping / 7546 artifacts go under `docs/7546_shipping/` unless the user names another folder.
+- After generation, copy the file into the workspace and give the workspace path.
+
 ### 7546 Carrier Pallet Label (Walmart office pallet, not S20 77)
 - Freight Class grid column `PRINT_CARRIER_PALLET` caption **Carrier Labels** prints via Codesoft, not S20 / FIELD_24 / LABEL_FLAG.
 - Freight Class `PRINT_LABEL` caption is **BOL Labels** (S20 pallet 77).

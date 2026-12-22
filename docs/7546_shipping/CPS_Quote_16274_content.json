@@ -1,0 +1,302 @@
+{
+  "meta": {
+    "customer_name": "CENTRAL PLAINS STEEL CO.",
+    "customer_abbreviation": "CPS",
+    "project_title": "RFQ - ARC 7546 Mod",
+    "classification": "Type C Quick Fix",
+    "is_modification": true
+  },
+  "section1_description": {
+    "executive_summary": [
+      "Objective: add an option to Load Planning (ARC 7546) that lets Central Plains Steel turn on a shipment notification email for staged packing lists, sent automatically after the packing list ships.",
+      "How it works: a checkbox on Load Planning turns the notification on or off, and the setting is saved between sessions. When the checkbox is on, Ship Load writes the usual wireless shipment transaction and immediately queues notification emails to the order salesperson and the customer designee, using the purchase order already on the order. A PDF copy of the packing list is attached. Load Planning does not wait for WirePoll to finish the shipment transaction. When a shipment is later deleted, a cancellation email is queued to the same recipients only when that user's saved notification setting is on."
+    ],
+    "assumptions": [
+      "The existing Load Planning screen (GAB_7546_OE_ShippingReview_Load.g2u) has been tested, accepted, and is functioning as designed with its current feature set. This engagement covers only the modifications described in the Scope of Work. Pre-existing defects, untested functionality, or issues unrelated to these modifications are excluded from this scope and will be addressed as a separate engagement if discovered.",
+      "WirePoll is running and actively processing the wireless transaction queue on Central Plains Steel's GSS database server. Ship Load does not wait for that processing before queueing the notification email.",
+      "Customer designee name and email are the contact already stored on the order bill-to. Salesperson email is looked up from the salesperson on the order. No separate recipient list setup is in scope.",
+      "If a backup email is supplied later for a missing salesperson, it is used only when the salesperson email is missing. No backup address is invented in this delivery.",
+      "The shipment notification and cancellation email templates use the same wording pattern as the existing 6763 shipment email templates, saved under 7546 file names."
+    ],
+    "prerequisites": [
+      "Access to Central Plains Steel's live GAB environment to install and test the modified scripts.",
+      "Courier is running so queued messages can be sent.",
+      "The GS user who ships or deletes a shipment has an email address in User Security Maintenance."
+    ]
+  },
+  "section2_specifications": {
+    "scope_items": [
+      {
+        "number": "1",
+        "title": "Load Planning notification checkbox",
+        "description": "Add a checkbox to the Load Planning screen that turns the shipment notification email on or off. The setting is saved between sessions. Default is off.",
+        "sub_items": [
+          "When turned off, Load Planning behaves as it does today and no notification email is sent."
+        ]
+      },
+      {
+        "number": "2",
+        "title": "Shipment notification after Ship Load",
+        "description": "When the checkbox is on, after Ship Load writes the usual shipment transaction, queue notification emails immediately. Do not wait for WirePoll to finish processing.",
+        "sub_items": [
+          "Send to the order salesperson and the customer designee when those email addresses are present.",
+          "Queue one email per present address. If both addresses are the same, queue one email.",
+          "If one address is missing, still send to the address that is present.",
+          "If both addresses are missing, queue no email for that packing list. Ship Load still completes.",
+          "Use the purchase order, ship via, and tracking number already on the load."
+        ]
+      },
+      {
+        "number": "3",
+        "title": "Ship Load notification message",
+        "description": "When the checkbox is on, the Ship Load message lists each packing list and whether the customer email and salesperson email were sent.",
+        "sub_items": [
+          "The message also states whether the packing list PDF was attached."
+        ]
+      },
+      {
+        "number": "4",
+        "title": "Packing list PDF attachment",
+        "description": "Attach a PDF copy of the packing list to each queued shipment notification, matching the existing 6763 shipment email.",
+        "sub_items": [
+          "If the PDF cannot be created, still queue the email and report that the PDF was not attached."
+        ]
+      },
+      {
+        "number": "5",
+        "title": "Cancellation email",
+        "description": "When a shipment is deleted, queue a cancellation email to the same salesperson and customer designee recipients only when that user's saved notification setting is on. The cancellation email does not attach a packing list PDF.",
+        "sub_items": [
+          "The cancellation email uses the same per-user on/off setting as the Load Planning checkbox.",
+          "When the setting is off, no cancellation email is queued. The delete still completes.",
+          "If one address is missing, still send to the address that is present.",
+          "If both addresses are missing, queue no cancellation email. The delete still completes."
+        ]
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "1",
+        "deliverable": "Email Notification Checkbox",
+        "type": "GAB Script (Modification)",
+        "description": "Checkbox on Load Planning to turn the shipment notification email on or off. Setting is saved in GS registry between sessions."
+      },
+      {
+        "id": "2",
+        "deliverable": "Notification Settings",
+        "type": "GS Registry",
+        "description": "On/off setting stored per user in GS registry so it persists between sessions. No custom settings table."
+      },
+      {
+        "id": "3",
+        "deliverable": "Notification Routine",
+        "type": "GAB Script (Modification)",
+        "description": "Load Planning routine that, after Ship Load writes the shipment transaction, looks up salesperson and customer designee emails and queues the notification without waiting for WirePoll."
+      },
+      {
+        "id": "4",
+        "deliverable": "Email Template",
+        "type": "Configuration File",
+        "description": "GAB_7546_DefaultEmail.txt shipment notification template."
+      },
+      {
+        "id": "5",
+        "deliverable": "Packing List PDF Attachment",
+        "type": "GAB Script (Modification)",
+        "description": "PDF copy of the packing list attached to each queued shipment notification."
+      },
+      {
+        "id": "6",
+        "deliverable": "Cancellation Email",
+        "type": "GAB Script",
+        "description": "GAB_7546_ShippingCancelledEmail.g2u and GAB_7546_DefaultCancelledEmail.txt, run when a shipment is deleted. Cancellation email is queued only when the deleting user's saved notification setting is on."
+      },
+      {
+        "id": "7",
+        "deliverable": "Signed Script Files",
+        "type": "Deployment Files",
+        "description": "Signed Load Planning script and signed cancellation script, ready for deployment."
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-01",
+        "title": "Notification Sends When Enabled",
+        "objective": "Verify that shipping a staged packing list queues the notification email immediately when the checkbox is on.",
+        "steps": [
+          "Turn on the notification checkbox.",
+          "Ship one or more staged packing lists for a test order through Load Planning.",
+          "Review the queued message in the courier/message log."
+        ],
+        "expected_results": [
+          "A notification email is queued for each present salesperson and customer designee address.",
+          "Each email contains the correct packing list number and order information.",
+          "A PDF copy of the packing list is attached when the PDF is created."
+        ]
+      },
+      {
+        "id": "TC-02",
+        "title": "No Notification When Disabled",
+        "objective": "Verify that no notification email is sent when the checkbox is off.",
+        "steps": [
+          "Leave the notification checkbox off and ship a staged packing list through Load Planning."
+        ],
+        "expected_results": [
+          "No notification email is queued.",
+          "Load Planning behaves as it did before this change."
+        ]
+      },
+      {
+        "id": "TC-03",
+        "title": "Missing Email Addresses",
+        "objective": "Verify the notification handles missing salesperson or customer emails without disrupting Ship Load.",
+        "steps": [
+          "With the checkbox on, ship a staged packing list whose salesperson email is missing and whose customer designee email is present.",
+          "Ship a staged packing list whose customer designee email is missing and whose salesperson email is present.",
+          "Ship a staged packing list whose salesperson and customer emails are both missing."
+        ],
+        "expected_results": [
+          "When one address is present, the notification is queued to that address.",
+          "When both addresses are missing, no email is queued for that packing list.",
+          "Ship Load completes in all three cases.",
+          "The Ship Load message lists each packing list and whether the customer email and salesperson email were sent."
+        ]
+      },
+      {
+        "id": "TC-04",
+        "title": "No Wait For Shipment Processing",
+        "objective": "Verify the notification is queued in the same Ship Load action after the shipment transaction is written, without waiting for WirePoll.",
+        "steps": [
+          "With the checkbox on, ship a staged packing list through Load Planning."
+        ],
+        "expected_results": [
+          "The notification email is queued before Ship Load finishes.",
+          "Ship Load does not wait for the wireless shipment transaction to finish processing."
+        ]
+      },
+      {
+        "id": "TC-05",
+        "title": "Setting Persists Between Sessions",
+        "objective": "Confirm the checkbox setting is remembered after the screen is closed and reopened.",
+        "steps": [
+          "Turn the checkbox on or off, close Load Planning, and reopen it."
+        ],
+        "expected_results": [
+          "The checkbox shows the same setting it was left on."
+        ]
+      },
+      {
+        "id": "TC-06",
+        "title": "Two Recipients",
+        "objective": "Verify both the salesperson and the customer designee receive a notification when both emails are present.",
+        "steps": [
+          "With the checkbox on, ship a staged packing list whose salesperson email and customer designee email are both present."
+        ],
+        "expected_results": [
+          "When the two addresses are different, one email is queued to each address.",
+          "When the two addresses are the same, one email is queued."
+        ]
+      },
+      {
+        "id": "TC-07",
+        "title": "Cancellation Email On Shipment Delete",
+        "objective": "Verify that deleting a shipment queues a cancellation email to the same recipients as the shipment notification when the saved notification setting is on.",
+        "steps": [
+          "Turn on the notification checkbox so the saved setting is on.",
+          "Delete a shipment that has a salesperson email, a customer designee email, or both.",
+          "Review the queued message in the courier/message log."
+        ],
+        "expected_results": [
+          "A cancellation email is queued for each present address.",
+          "The cancellation email contains the packing list number and purchase order.",
+          "No packing list PDF is attached to the cancellation email.",
+          "The shipment delete still completes."
+        ]
+      },
+      {
+        "id": "TC-08",
+        "title": "No Cancellation Email When Disabled",
+        "objective": "Verify that deleting a shipment queues no cancellation email when the saved notification setting is off.",
+        "steps": [
+          "Turn the notification checkbox off so the saved setting is off.",
+          "Delete a shipment that has a salesperson email, a customer designee email, or both.",
+          "Review the queued message in the courier/message log."
+        ],
+        "expected_results": [
+          "No cancellation email is queued.",
+          "The shipment delete still completes."
+        ]
+      }
+    ]
+  },
+  "section3_technical": {
+    "content_blocks": [
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Technical Scope of Work"
+      },
+      {
+        "type": "sub_heading",
+        "number": "3.1",
+        "title": "Load Planning notification",
+        "paragraphs": [
+          "Modify `GAB_7546_OE_ShippingReview_Load.g2u`. Checkbox `chkShipNotify` persists in GS registry program `7546`, RegID `7546`, Seq `4000`. After `Click_Load_Ship` writes S40, `NotifyShipLoad` queues Courier messages from `GAB_7546_DefaultEmail.txt`. Salesperson email comes from `V_SALESPERSONS`. Customer designee comes from Load grid `CONTACT` / `CONTACT_EMAIL`. Packing list PDF is saved with `SaveReport(\"000051\")` after CallWrapper `910070` fills `BI_PACKING_LIST`."
+        ],
+        "bullets": [
+          "No wait on `V_WIRELESS_HDR` or WirePoll.",
+          "Calling program for shipment notification is `GAB_7546`."
+        ]
+      },
+      {
+        "type": "sub_heading",
+        "number": "3.2",
+        "title": "Cancellation hook",
+        "paragraphs": [
+          "`GAB_7546_ShippingCancelledEmail.g2u` runs on Delete Shipments pre-delete hook `000026250`. Packing list is `V.Passed.000003`. The script reads the same GS registry flag as Load Planning, program `7546`, RegID `7546`, Seq `4000`. Only value `1` continues. The script then reads `V_SHIPMENT_HEADER` and `V_SHIPMENT_BILLTO`, looks up `V_SALESPERSONS`, and queues `GAB_7546_C` from `GAB_7546_DefaultCancelledEmail.txt`. No PDF is attached."
+        ],
+        "bullets": [
+          "Blank or `0` registry value skips the cancellation email. The delete still completes."
+        ]
+      }
+    ]
+  },
+  "quote_details": {
+    "line_items": [
+      {
+        "sequence": 1,
+        "type": "GAB",
+        "hours": 10,
+        "rate": 225.00,
+        "total": 2250.00,
+        "description": "Load Planning shipment notification, PDF attach, and cancellation email"
+      },
+      {
+        "sequence": 2,
+        "type": "Quality/Testing",
+        "hours": 4,
+        "rate": 225.00,
+        "total": 900.00,
+        "description": "Notification, missing-email, persist, PDF, cancellation, and cancellation-gate testing"
+      },
+      {
+        "sequence": 3,
+        "type": "Documentation",
+        "hours": 1,
+        "rate": 225.00,
+        "total": 225.00,
+        "description": "Quote spec update for delivered notification behavior"
+      },
+      {
+        "sequence": 4,
+        "type": "Project Engineering",
+        "hours": 2,
+        "rate": 225.00,
+        "total": 450.00,
+        "description": "Project engineering for Quote 16274-0"
+      }
+    ],
+    "total_hours": 17,
+    "total_amount": 3825.00
+  }
+}

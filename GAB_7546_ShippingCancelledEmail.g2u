@@ -1,0 +1,235 @@
+﻿Program.Sub.Preflight.Start
+V.Global.sError.Declare(String)
+Program.Sub.Preflight.End
+
+Program.Sub.Main.Start
+	'-- Queue 6763-style cancellation emails when Shipments Delete is about to remove a packing list.
+	F.Intrinsic.Control.SetErrorHandler("Main_Err")
+	F.Intrinsic.Control.ClearErrors
+	F.Intrinsic.Debug.EnableLogging
+
+	V.Local.sError.Declare(String,"")
+	V.Local.sPackingList.Declare(String,"")
+	V.Local.sFile.Declare(String,"")
+	V.Local.bExists.Declare(Boolean,False)
+	V.Local.bHasPL.Declare(Boolean,False)
+	V.Local.sText.Declare(String,"")
+	V.Local.sSubject.Declare(String,"")
+	V.Local.sBody.Declare(String,"")
+	V.Local.sSQL.Declare(String,"")
+	V.Local.sCustPO.Declare(String,"")
+	V.Local.sContactName.Declare(String,"")
+	V.Local.sContactEmail.Declare(String,"")
+	V.Local.sSales.Declare(String,"")
+	V.Local.sSalesEmail.Declare(String,"")
+	V.Local.sSalesName.Declare(String,"")
+	V.Local.sSalesSafe.Declare(String,"")
+	V.Local.sPLSafe.Declare(String,"")
+	V.Local.sSenderEmail.Declare(String,"")
+	V.Local.sSalesEmailU.Declare(String,"")
+	V.Local.sCustEmailU.Declare(String,"")
+	V.Local.bHaveSales.Declare(Boolean,False)
+	V.Local.bHaveCust.Declare(Boolean,False)
+	V.Local.bSameEmail.Declare(Boolean,False)
+	V.Local.iBody.Declare(Long,0)
+	V.Local.sGreet.Declare(String,"")
+	V.Local.sNotifyFlag.Declare(String,"")
+
+	'-- Delete Shipments hook 26250 passes packing list as field 000003 (OES858-PACK-LIST-I = 3).
+	F.Intrinsic.Variable.PassedExists("000003",V.Local.bHasPL)
+	F.Intrinsic.Control.If(V.Local.bHasPL,=,True)
+		V.Local.sPackingList.Set(V.Passed.000003)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Trim(V.Local.sPackingList,V.Local.sPackingList)
+	F.Intrinsic.Control.If(V.Local.sPackingList,=,"")
+		F.Intrinsic.Debug.SetLA("Cancellation email skipped: packing list was blank.")
+		F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.LPad(V.Local.sPackingList,"0",7,V.Local.sPackingList)
+	F.Intrinsic.Debug.SetLA("Cancellation packing list: ",V.Local.sPackingList)
+
+	'-- Same per-user Send Shipment Notification flag as Load Planning. Blank or 0 means off.
+	F.Global.Registry.ReadValue(V.Caller.User,V.Caller.CompanyCode,"7546",7546,4000,5,"",V.Local.sNotifyFlag)
+	F.Intrinsic.String.Trim(V.Local.sNotifyFlag,V.Local.sNotifyFlag)
+	F.Intrinsic.Debug.SetLA("Send email flag: ",V.Local.sNotifyFlag)
+	F.Intrinsic.Control.If(V.Local.sNotifyFlag,<>,"1")
+		F.Intrinsic.Debug.SetLA("Cancellation email skipped: send email flag is off.")
+		F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+
+	'-- Cancelled template lives beside the 7546 scripts.
+	F.Intrinsic.String.Build("{0}\GAB_7546_DefaultCancelledEmail.txt",V.Caller.GasDir,V.Local.sFile)
+	F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,False)
+		F.Intrinsic.Debug.SetLA("GAB_7546_DefaultCancelledEmail.txt was not found. No cancellation emails were queued.")
+		F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+
+	'-- Sender must have a User Security email or Courier cannot queue.
+	F.Global.Security.GetUserEmail(V.Caller.User,V.Local.sSenderEmail)
+	F.Intrinsic.String.Trim(V.Local.sSenderEmail,V.Local.sSenderEmail)
+	F.Intrinsic.Control.If(V.Local.sSenderEmail,=,"")
+		F.Intrinsic.Debug.SetLA("The GS User does not have an email address. No cancellation emails were queued.")
+		F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+
+	'-- Read PO, salesperson, and customer designee from the shipment being deleted.
+	V.Local.sPLSafe.Set(V.Local.sPackingList)
+	V.Local.sPLSafe.Set(V.Local.sPLSafe.PSQLFriendly)
+	F.ODBC.Connection!conCancl.OpenCompanyConnection
+	F.Intrinsic.String.Build("SELECT TOP 1 RTRIM(A.CUSTOMER_PO) AS CUSTOMER_PO, RTRIM(A.SALESPERSON) AS SALESPERSON, RTRIM(B.CONTACT) AS CONTACT, RTRIM(B.CONTACT_EMAIL) AS CONTACT_EMAIL FROM V_SHIPMENT_HEADER A LEFT JOIN V_SHIPMENT_BILLTO B ON A.ORDER_NO = B.ORDER_NO AND A.ORDER_SUFFIX = B.ORDER_SUFFIX WHERE A.PCK_NO = '{0}'",V.Local.sPLSafe,V.Local.sSQL)
+	F.Data.DataTable.CreateFromSQL("dtCanclShip","conCancl",V.Local.sSQL,True)
+	F.Intrinsic.Control.If(V.DataTable.dtCanclShip.Exists,=,False)
+		F.ODBC.Connection!conCancl.Close
+		F.Intrinsic.Debug.SetLA("Cancellation email skipped: shipment lookup failed.")
+		F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.DataTable.dtCanclShip.RowCount,=,0)
+		F.Data.DataTable.Close("dtCanclShip")
+		F.ODBC.Connection!conCancl.Close
+		F.Intrinsic.Debug.SetLA("Cancellation email skipped: packing list was not found on a shipment.")
+		F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+	V.Local.sCustPO.Set(V.DataTable.dtCanclShip(0).CUSTOMER_PO!FieldValTrim)
+	V.Local.sSales.Set(V.DataTable.dtCanclShip(0).SALESPERSON!FieldValTrim)
+	V.Local.sContactName.Set(V.DataTable.dtCanclShip(0).CONTACT!FieldValTrim)
+	V.Local.sContactEmail.Set(V.DataTable.dtCanclShip(0).CONTACT_EMAIL!FieldValTrim)
+	F.Data.DataTable.Close("dtCanclShip")
+
+	'-- Salesperson email is not on the shipment header. Look it up by salesperson ID.
+	F.Intrinsic.Control.If(V.Local.sSales,<>,"")
+		V.Local.sSalesSafe.Set(V.Local.sSales)
+		V.Local.sSalesSafe.Set(V.Local.sSalesSafe.PSQLFriendly)
+		F.Intrinsic.String.Build("SELECT TOP 1 RTRIM(EMAIL) AS EMAIL, RTRIM(NAME) AS NAME FROM V_SALESPERSONS WHERE RTRIM(ID)='{0}'",V.Local.sSalesSafe,V.Local.sSQL)
+		F.Data.DataTable.CreateFromSQL("dtCanclSales","conCancl",V.Local.sSQL,True)
+		F.Intrinsic.Control.If(V.DataTable.dtCanclSales.RowCount,>,0)
+			V.Local.sSalesEmail.Set(V.DataTable.dtCanclSales(0).EMAIL!FieldValTrim)
+			V.Local.sSalesName.Set(V.DataTable.dtCanclSales(0).NAME!FieldValTrim)
+		F.Intrinsic.Control.EndIf
+		F.Data.DataTable.Close("dtCanclSales")
+	F.Intrinsic.Control.EndIf
+	F.ODBC.Connection!conCancl.Close
+
+	F.Intrinsic.Control.If(V.Local.sSalesEmail,<>,"")
+		V.Local.bHaveSales.Set(True)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.If(V.Local.sContactEmail,<>,"")
+		V.Local.bHaveCust.Set(True)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.UCase(V.Local.sSalesEmail,V.Local.sSalesEmailU)
+	F.Intrinsic.String.UCase(V.Local.sContactEmail,V.Local.sCustEmailU)
+	F.Intrinsic.Control.If(V.Local.bHaveSales,=,True)
+		F.Intrinsic.Control.If(V.Local.bHaveCust,=,True)
+			F.Intrinsic.Control.If(V.Local.sSalesEmailU,=,V.Local.sCustEmailU)
+				V.Local.bSameEmail.Set(True)
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+
+	F.Intrinsic.Control.If(V.Local.bHaveSales,=,False)
+		F.Intrinsic.Control.If(V.Local.bHaveCust,=,False)
+			F.Intrinsic.Debug.SetLA("Cancellation email skipped: salesperson and customer emails were both missing.")
+			F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+			F.Intrinsic.Control.End
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+
+	'-- Queue one cancellation email per present address, same recipients as the 7546 shipment notice.
+	F.Intrinsic.Control.If(V.Local.bHaveSales,=,True)
+		V.Local.sGreet.Set(V.Local.sSalesName)
+		F.Intrinsic.Control.If(V.Local.sGreet,=,"")
+			V.Local.sGreet.Set(V.Local.sSales)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.File.File2String(V.Local.sFile,V.Local.sText)
+		F.Intrinsic.String.Replace(V.Local.sText,"%PACKINGLIST%",V.Local.sPackingList,V.Local.sText)
+		F.Intrinsic.String.Replace(V.Local.sText,"%CUSTOMERPO%",V.Local.sCustPO,V.Local.sText)
+		F.Intrinsic.String.Replace(V.Local.sText,"%CONTACTNAME%",V.Local.sGreet,V.Local.sText)
+		F.Intrinsic.String.Split(V.Local.sText,"*!*",V.Local.sText)
+		V.Local.sSubject.Set(V.Local.sText(0))
+		V.Local.sBody.Set("")
+		F.Intrinsic.Control.If(V.Local.sText.UBound,>,0)
+			F.Intrinsic.Control.For(V.Local.iBody,1,V.Local.sText.UBound,1)
+				F.Intrinsic.String.Concat(V.Local.sBody,V.Local.sText(V.Local.iBody),V.Local.sBody)
+			F.Intrinsic.Control.Next(V.Local.iBody)
+		F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.CallSub(QueueEmail,"Subject",V.Local.sSubject,"Body",V.Local.sBody,"Email",V.Local.sSalesEmail,"Name",V.Local.sGreet)
+		F.Intrinsic.Debug.SetLA("Cancellation salesperson email queued: ",V.Local.sSalesEmail)
+	F.Intrinsic.Control.EndIf
+
+	F.Intrinsic.Control.If(V.Local.bHaveCust,=,True)
+		F.Intrinsic.Control.If(V.Local.bSameEmail,=,False)
+			V.Local.sGreet.Set(V.Local.sContactName)
+			F.Intrinsic.Control.If(V.Local.sGreet,=,"")
+				V.Local.sGreet.Set(V.Local.sContactEmail)
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.File.File2String(V.Local.sFile,V.Local.sText)
+			F.Intrinsic.String.Replace(V.Local.sText,"%PACKINGLIST%",V.Local.sPackingList,V.Local.sText)
+			F.Intrinsic.String.Replace(V.Local.sText,"%CUSTOMERPO%",V.Local.sCustPO,V.Local.sText)
+			F.Intrinsic.String.Replace(V.Local.sText,"%CONTACTNAME%",V.Local.sGreet,V.Local.sText)
+			F.Intrinsic.String.Split(V.Local.sText,"*!*",V.Local.sText)
+			V.Local.sSubject.Set(V.Local.sText(0))
+			V.Local.sBody.Set("")
+			F.Intrinsic.Control.If(V.Local.sText.UBound,>,0)
+				F.Intrinsic.Control.For(V.Local.iBody,1,V.Local.sText.UBound,1)
+					F.Intrinsic.String.Concat(V.Local.sBody,V.Local.sText(V.Local.iBody),V.Local.sBody)
+				F.Intrinsic.Control.Next(V.Local.iBody)
+			F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.CallSub(QueueEmail,"Subject",V.Local.sSubject,"Body",V.Local.sBody,"Email",V.Local.sContactEmail,"Name",V.Local.sGreet)
+			F.Intrinsic.Debug.SetLA("Cancellation customer email queued: ",V.Local.sContactEmail)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+
+	F.Intrinsic.Debug.SetLA("SCRIPT COMPLETED SUCCESSFULLY")
+	F.Intrinsic.Control.End
+
+	F.Intrinsic.Control.Label("Main_Err")
+	F.Intrinsic.Control.If(V.Ambient.ErrorNumber,<>,0)
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.Debug.SetLA(V.Local.sError)
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndIf
+Program.Sub.Main.End
+
+Program.Sub.QueueEmail.Start
+	'-- Queue one Courier cancellation message with no packing list PDF.
+	F.Intrinsic.Control.SetErrorHandler("QueueEmail_Err")
+	F.Intrinsic.Control.ClearErrors
+	V.Local.sError.Declare(String,"")
+	V.Local.iUserID.Declare(Long)
+	V.Local.sSender.Declare(String,"")
+	V.Local.sSenderEmail.Declare(String,"")
+	V.Local.sSenderName.Declare(String,"")
+	V.Local.sRecipient.Declare(String,"")
+	V.Local.sToName.Declare(String,"")
+
+	F.Global.Security.GetUserId(V.Caller.User,V.Caller.CompanyCode,V.Local.iUserID)
+	F.Global.Security.GetUserEmail(V.Caller.User,V.Local.sSenderEmail)
+	F.Global.Security.GetFullName(V.Caller.User,V.Caller.CompanyCode,V.Local.sSenderName)
+	F.Intrinsic.String.Concat(V.Local.sSenderEmail,"*!*",V.Local.sSenderName,V.Local.sSender)
+	V.Local.sToName.Set(V.Args.Name)
+	F.Intrinsic.String.Trim(V.Local.sToName,V.Local.sToName)
+	F.Intrinsic.Control.If(V.Local.sToName,=,"")
+		V.Local.sToName.Set(V.Args.Email)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0}*!*{1}",V.Local.sToName,V.Args.Email,V.Local.sRecipient)
+	F.Global.Messaging.QueueMessage(V.Caller.CompanyCode,V.Local.iUserID,"GAB_7546_C",V.Args.Subject,V.Local.sSender,V.Local.sRecipient,V.Args.Body,5,"",False,"","","","","","","","",False,"")
+	F.Intrinsic.Control.ExitSub
+
+	F.Intrinsic.Control.Label("QueueEmail_Err")
+	F.Intrinsic.Control.If(V.Ambient.ErrorNumber,<>,0)
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.Debug.SetLA(V.Local.sError)
+	F.Intrinsic.Control.EndIf
+Program.Sub.QueueEmail.End
+
+Program.Sub.Comments.Start
+${$5$}$2.0.0.0$}$2
+${$6$}$bstevens$}$20261221121140264$}$CursorSigned
+${$7$}$File Version:1.0.20261221201140.0
+Program.Sub.Comments.End

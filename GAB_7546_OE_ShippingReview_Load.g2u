@@ -257,6 +257,18 @@ Gui.frmShip.chkdisablerefresh.FontName("Tahoma")
 Gui.frmShip.chkdisablerefresh.FontSize(8.25)
 Gui.frmShip.lbloverriderefresh.Create(Label,"Disable Grid Refresh on Return from Packing List",True,3465,195,0,8325,1625,True,0,"Tahoma",8.25,,0,0)
 Gui.frmShip.lbloverriderefresh.BorderStyle(0)
+Gui.frmShip.chkShipNotify.Create(CheckBox)
+Gui.frmShip.chkShipNotify.Enabled(True)
+Gui.frmShip.chkShipNotify.Visible(True)
+Gui.frmShip.chkShipNotify.Zorder(0)
+Gui.frmShip.chkShipNotify.Size(585,300)
+Gui.frmShip.chkShipNotify.Position(11910,1565)
+Gui.frmShip.chkShipNotify.Caption("")
+Gui.frmShip.chkShipNotify.FontName("Tahoma")
+Gui.frmShip.chkShipNotify.FontSize(8.25)
+Gui.frmShip.chkShipNotify.Event(Click,chkShipNotify_Click)
+Gui.frmShip.lblShipNotify.Create(Label,"Send Shipment Notification",True,2500,195,0,12210,1625,True,0,"Tahoma",8.25,,0,0)
+Gui.frmShip.lblShipNotify.BorderStyle(0)
 Gui.frmShip.timerAutoRefresh.Create(Timer)
 Gui.frmShip.timerAutoRefresh.Size(495,345)
 Gui.frmShip.timerAutoRefresh.Position(4035,300)
@@ -728,6 +740,7 @@ Program.Sub.Preflight.Start
 	variable.Global.bUseGSMobilePicklist.Declare(Boolean,False)	
 	v.Global.bCustOrderNotesFailedToLoad.Declare(boolean,False)
 	Variable.Global.bUseMobilePickListMRP.Declare(Boolean,False)
+	V.Global.s7546Script.Declare(String,"")
 	v.Global.sLoadNo.Declare
 	v.Global.iLoadNo.Declare
 	v.Global.b7551.Declare
@@ -821,6 +834,11 @@ Program.Sub.Preflight.Start
 	V.Global.iPlCopies.Declare(Long,2)
 	V.Global.iPlPause.Declare(Long,10)
 	V.Global.sPlCopyNote.Declare(String,"2 copies assumed")
+	'12/21/26 BS - CPS 16274: Ship Load notification checkbox and Courier message
+	V.Global.sShipNotifyMsg.Declare(String,"")
+	V.Global.sShipNotifyPdfDir.Declare(String,"")
+	V.Global.sShipNotifyAttach.Declare(String,"")
+	V.Global.bShipNotifyPdf.Declare(Boolean,False)
 Program.Sub.Preflight.End
 Program.Sub.Main.Start
 	F.Intrinsic.Control.Try
@@ -871,6 +889,7 @@ Program.Sub.Main.Start
 	
 	F.Intrinsic.Control.CallSub(CheckMRP)
 	F.Intrinsic.Control.CallSub(CheckPickList)
+	F.Intrinsic.Control.CallSub(CheckShipNotify)
 	F.Intrinsic.Control.CallSub(CheckLongPart)
 	F.Intrinsic.Control.CallSub(CheckShippingLocations)
 	Function.Intrinsic.Control.CallSub(CheckGSMobileOption)
@@ -886,7 +905,7 @@ Program.Sub.Main.Start
 		Gui.frmShip.cmdPrintWalmartLabels5055.Visible(True)
 	F.Intrinsic.Control.EndIf
 
-	Gui.frmShip..Show	
+	Gui.frmShip..Show
 	gui.frmShip.tabShip.Enabled(False)
 	F.Intrinsic.Control.CallSub(SetContextMenus)
 	'7546 UDF 03/25/2026: Load shared dictionaries once for initial startup
@@ -1016,6 +1035,48 @@ Program.Sub.CheckPickList.Start
 		F.Intrinsic.Control.End 
 	F.Intrinsic.Control.EndTry
 Program.Sub.CheckPickList.End
+
+Program.Sub.CheckShipNotify.Start
+	'-- Restore the per-user Send Shipment Notification checkbox. Blank registry means off.
+	F.Intrinsic.Control.Try
+	V.Local.sError.Declare
+	V.Local.sRet.Declare
+
+	F.Global.Registry.ReadValue(V.Caller.User,V.Caller.CompanyCode,"7546",7546,4000,5,"",V.Local.sRet)
+	F.Intrinsic.Control.BlockEvents
+	F.Intrinsic.Control.If(V.Local.sRet,=,"1")
+		Gui.frmShip.chkShipNotify.Value(True)
+	F.Intrinsic.Control.Else
+		Gui.frmShip.chkShipNotify.Value(False)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.UnBlockEvents
+
+	F.Intrinsic.Control.Catch
+		F.Intrinsic.Control.UnBlockEvents
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+		F.Intrinsic.Control.End
+	F.Intrinsic.Control.EndTry
+Program.Sub.CheckShipNotify.End
+
+Program.Sub.chkShipNotify_Click.Start
+	'-- Save the Send Shipment Notification checkbox for this user.
+	F.Intrinsic.Control.Try
+	V.Local.sError.Declare
+	V.Local.sRet.Declare
+
+	F.Intrinsic.Control.If(V.Screen.frmShip!chkShipNotify.Value,=,1)
+		V.Local.sRet.Set("1")
+	F.Intrinsic.Control.Else
+		V.Local.sRet.Set("0")
+	F.Intrinsic.Control.EndIf
+	F.Global.Registry.AddValue(V.Caller.User,V.Caller.CompanyCode,"7546",7546,4000,False,V.Local.sRet,False,0,-999.0,1/1/1980,12:00:00 AM)
+
+	F.Intrinsic.Control.Catch
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.EndTry
+Program.Sub.chkShipNotify_Click.End
 
 Program.Sub.CheckLongPart.Start
 	F.Intrinsic.Control.Try
@@ -1205,7 +1266,7 @@ Program.Sub.SetContextMenus.Start
 		Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"Refresh","cmdRefresh_Click")
 		'-- Load tab only. Sits under Refresh and does not rerun Open Orders or the on-hand walk.
 		F.Intrinsic.Control.If(V.Local.sControlName,=,"GsGCLoad")
-			Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"RefreshLoad",0,"Refresh Load")
+			Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"RefreshLoad",0,"Refresh Load tab")
 			Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"RefreshLoad","Click_Refresh_Load")
 			Gui.frmShip..ContextMenuAddItem(V.Local.sContextMenuName,"ApplyShipDate",0,"Apply ship date to paperwork")
 			Gui.frmShip..ContextMenuSetItemEventHandler(V.Local.sContextMenuName,"ApplyShipDate","Click_ApplyShipDate")
@@ -5151,7 +5212,12 @@ Program.Sub.PrintPickList.Start
 	V.Local.bLocked.Declare
 	V.Local.sName.Declare
 	V.Local.sValue.Declare
-	V.Local.iRet.Declare(Long)	
+	V.Local.iRet.Declare(Long)
+	V.Local.sPath.Declare(String)
+	V.Local.bExists.Declare(Boolean,False)
+	V.Local.iRptId.Declare(Long)
+	V.Local.iBIRunId.Declare(Long)
+	V.Local.iLogID.Declare(Long)
 	
 	'OrderLocked sub checks the lock table to see if the SO is locked by anyone else. Pass in Order Number and the sub returns 
 	'a is locked boolean value and the user who has it locked if it's locked. 
@@ -5178,12 +5244,31 @@ Program.Sub.PrintPickList.Start
 		gui.frmShip.tabShip.Enabled(True)		
 	F.Intrinsic.Control.Else
 		'5/21/26 BS - Pass OrderLine parameter to Report 95 (matches Open Orders per-line printing)
+		'12/18/26 BS - Group ID 7546_CPS prints the CPS load pick list. Any other company keeps report 95.
 		F.Intrinsic.String.Split("OrderNo*!*OrderLine*!*LoadNo","*!*",V.Local.sName)
 		F.Intrinsic.String.Build("{0}*!*{1}*!*{2}",V.Args.OrderNo,V.Args.OrderLine,V.Args.LoadNo,V.Local.sValue)
 		F.Intrinsic.String.Split(V.Local.sValue,"*!*",V.Local.sValue)
-		gui.frmShip.tabShip.Enabled(False)
-		F.Global.BI.PrintReport(95,0,V.Local.sName,V.Local.sValue,False)
-		gui.frmShip.tabShip.Enabled(True)
+		Gui.frmShip.tabShip.Enabled(False)
+		F.Intrinsic.Control.CallSub(Resolve7546Script)
+		F.Intrinsic.String.UCase(V.Global.s7546Script,V.Local.sPath)
+		F.Intrinsic.Control.If(V.Local.sPath,=,"PICKLISTMRP_CPS")
+			F.Intrinsic.String.Build("{0}\Custom\ShippingDashPicklist_Load_CPS.rpt",V.Caller.BusintDir,V.Local.sPath)
+			F.Intrinsic.File.Exists(V.Local.sPath,V.Local.bExists)
+			F.Intrinsic.Control.If(V.Local.bExists,=,False)
+				F.Intrinsic.UI.Msgbox("The CPS pick list was not found in Busint\Custom\ShippingDashPicklist_Load_CPS.rpt.")
+			F.Intrinsic.Control.Else
+				V.Local.sName.Set("OrderNo*!*LoadNo")
+				F.Intrinsic.String.Build("{0}*!*{1}",V.Args.OrderNo,V.Args.LoadNo,V.Local.sValue)
+				F.Global.BI.InitializeReport("CPS Pick List by Load",V.Local.sPath,V.Local.iRptId)
+				F.Global.BI.GetRunID(V.Local.iBIRunId)
+				F.Global.BI.StartLogging(V.Local.iBIRunId,V.Local.iRptId,0,"",V.Local.iLogID)
+				F.Global.BI.RunReportPreProcessor(V.Local.iBIRunId,V.Local.iLogID,V.Local.sName,V.Local.sValue,"",16,True,"",1,"",-1,"","",V.Local.iRet)
+				F.Global.BI.StopLogging(V.Local.iLogID)
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.Else
+			F.Global.BI.PrintReport(95,0,V.Local.sName,V.Local.sValue,False)
+		F.Intrinsic.Control.EndIf
+		Gui.frmShip.tabShip.Enabled(True)
 	F.Intrinsic.Control.EndIf
     f.Intrinsic.Variable.AddRV("bPrinted",True)
 
@@ -9671,20 +9756,83 @@ Function.Intrinsic.Control.EndTry
 
 Program.Sub.LaunchPickerStatus.End
 
+Program.Sub.Resolve7546Script.Start
+'-- Group ID is 8 characters, so 7546_CPS is the ID. The description holds 7546_ and the script name.
+Function.Intrinsic.Control.Try
+V.Local.sError.Declare(String)
+V.Local.sGroups.Declare(String)
+V.Local.sName.Declare(String)
+V.Local.sPrefix.Declare(String)
+V.Local.sScript.Declare(String)
+V.Local.sDesc.Declare(String)
+V.Local.sSQL.Declare(String)
+V.Local.bEmpty.Declare(Boolean,False)
+V.Local.i.Declare(Long)
+V.Global.s7546Script.Set("")
+
+F.Global.Security.GetAllUserGroups(V.Local.sGroups)
+F.Intrinsic.String.IsNullOrWhiteSpace(V.Local.sGroups,V.Local.bEmpty)
+F.Intrinsic.Control.If(V.Local.bEmpty,=,False)
+	F.Intrinsic.String.Split(V.Local.sGroups,"*!*",V.Local.sGroups)
+	F.Intrinsic.Control.For(V.Local.i,0,V.Local.sGroups.UBound)
+		F.Intrinsic.String.Trim(V.Local.sGroups(V.Local.i),V.Local.sName)
+		F.Intrinsic.String.Left(V.Local.sName,5,V.Local.sPrefix)
+		F.Intrinsic.Control.If(V.Local.sPrefix,=,"7546_")
+			F.Intrinsic.Control.If(V.Global.s7546Script,=,"")
+				F.Intrinsic.String.Replace(V.Local.sName,"'","''",V.Local.sScript)
+				F.Intrinsic.String.Build("SELECT RTRIM(DESCRIPTION) FROM USER_GROUPS WHERE RTRIM(GS_GROUP) = '{0}' AND RTRIM(COMPANY) = '{1}'",V.Local.sScript,V.Caller.CompanyCode,V.Local.sSQL)
+				F.ODBC.Connection!conC.OpenCommonConnection
+				F.ODBC.Connection!conC.ExecuteAndReturn(V.Local.sSQL,V.Local.sDesc)
+				F.ODBC.Connection!conC.Close
+				F.Intrinsic.String.Trim(V.Local.sDesc,V.Local.sDesc)
+				F.Intrinsic.String.Left(V.Local.sDesc,5,V.Local.sPrefix)
+				F.Intrinsic.Control.If(V.Local.sPrefix,=,"7546_")
+					F.Intrinsic.String.Mid(V.Local.sDesc,6,15,V.Local.sScript)
+				F.Intrinsic.Control.Else
+					F.Intrinsic.String.Mid(V.Local.sName,6,15,V.Local.sScript)
+				F.Intrinsic.Control.EndIf
+				F.Intrinsic.String.Trim(V.Local.sScript,V.Global.s7546Script)
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.Next(V.Local.i)
+F.Intrinsic.Control.EndIf
+
+Function.Intrinsic.Control.Catch
+	V.Global.s7546Script.Set("")
+	F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",v.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+	F.Intrinsic.UI.Msgbox(V.Local.sError)
+Function.Intrinsic.Control.EndTry
+Program.Sub.Resolve7546Script.End
+
 Program.Sub.Run_MRP.Start
-'-- Rebuild the GS Mobile pick list. UDF Running Total uses the custom MRP so the order-line list is every on-hand bin, E locations first.
+'-- Pick List MRP. Group ID 7546_CPS with description 7546_PickListMRP_CPS starts PickListMRP_CPS.g2u. No 7546_ group keeps the launch this screen already had.
 Function.Intrinsic.Control.Try
 V.Local.sError.Declare(String)
 V.Local.iPID.Declare(Long)
 V.Local.sPath.Declare(String)
+V.Local.bExists.Declare(Boolean,False)
+V.Local.bLaunch.Declare(Boolean,True)
 
-F.Intrinsic.Control.If(V.Screen.frmShip!ddlCalculateMRPOnHand.ItemData,=,4)
-	F.Intrinsic.String.Build("{0}\PickListMRP_UDF.g2u",V.Caller.GasDir,V.Local.sPath)
+F.Intrinsic.Control.CallSub(Resolve7546Script)
+F.Intrinsic.Control.If(V.Global.s7546Script,<>,"")
+	F.Intrinsic.String.Build("{0}\{1}.g2u",V.Caller.GasDir,V.Global.s7546Script,V.Local.sPath)
+	F.Intrinsic.File.Exists(V.Local.sPath,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,False)
+		F.Intrinsic.String.Build("Pick List MRP could not find {0}.g2u in the GAB GAS folder.",V.Global.s7546Script,V.Local.sError)
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+		V.Local.bLaunch.Set(False)
+	F.Intrinsic.Control.EndIf
 F.Intrinsic.Control.Else
-	F.Intrinsic.String.Build("{0}\PickListMRP_Launcher.g2u",V.Caller.GasDir,V.Local.sPath)
+	F.Intrinsic.Control.If(V.Screen.frmShip!ddlCalculateMRPOnHand.ItemData,=,4)
+		F.Intrinsic.String.Build("{0}\PickListMRP_UDF.g2u",V.Caller.GasDir,V.Local.sPath)
+	F.Intrinsic.Control.Else
+		F.Intrinsic.String.Build("{0}\PickListMRP_Launcher.g2u",V.Caller.GasDir,V.Local.sPath)
+	F.Intrinsic.Control.EndIf
 F.Intrinsic.Control.EndIf
-F.Global.General.CallAsyncGAS(V.Local.sPath,V.Local.iPID)
-Gui.frmShip.lblRunMRP.Visible(False)
+F.Intrinsic.Control.If(V.Local.bLaunch,=,True)
+	F.Global.General.CallAsyncGAS(V.Local.sPath,V.Local.iPID)
+	Gui.frmShip.lblRunMRP.Visible(False)
+F.Intrinsic.Control.EndIf
 
 Function.Intrinsic.Control.Catch
 	F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",v.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
@@ -10784,8 +10932,18 @@ Function.Intrinsic.Control.If(v.Local.sSel,<>,"***NORETURN***")
 			'REMOVE ATTEMPTED_FLAG FOR WIREPOLL TO PROCESS
 			F.Intrinsic.String.Build("update WIRELESS_HDR set ATTEMPTED_FLAG='' where TRANS_ID='{0}'",V.Local.sTransIDNew,V.Local.sSQL)
 			F.ODBC.Connection!Con.Execute(V.Local.sSQL)				
-		F.Intrinsic.Control.Next(v.Local.i)	
-		F.Intrinsic.UI.Msgbox("Staged packing lists for load(s) are in process of shipping...  Click OK to Exit and Refresh.","Shipping load")
+		F.Intrinsic.Control.Next(v.Local.i)
+		'-- Queue shipment notification immediately after S40. Do not wait for WirePoll.
+		F.Intrinsic.Control.If(V.Screen.frmShip!chkShipNotify.Value,=,1)
+			F.Intrinsic.Control.CallSub(NotifyShipLoad)
+			'-- Packing list PDF save can leave the Shipping load message behind this form.
+			Gui.frmShip..SetFocus
+			Gui.frmShip..AlwaysOnTop(True)
+			Gui.frmShip..AlwaysOnTop(False)
+			F.Intrinsic.UI.Msgbox(V.Global.sShipNotifyMsg,"Shipping load")
+		F.Intrinsic.Control.Else
+			F.Intrinsic.UI.Msgbox("Staged packing lists for load(s) are in process of shipping...  Click OK to Exit and Refresh.","Shipping load")
+		F.Intrinsic.Control.EndIf
 f.Intrinsic.Control.Else
 	F.Intrinsic.UI.Msgbox("Please select rows from load with packing lists that have been validated and not load 0 or 9999.  Click OK to Exit.","Warning")
 Function.Intrinsic.Control.EndIf
@@ -17990,9 +18148,336 @@ Program.Sub.Click_Cancel_ControlTower.Start
 	F.Intrinsic.Control.ClearErrors
 Program.Sub.Click_Cancel_ControlTower.End
 
+Program.Sub.NotifyShipLoad.Start
+	'-- After S40, queue one Courier email per present salesperson or customer-designee address for each ASN.
+	F.Intrinsic.Control.Try
+	V.Local.sError.Declare
+	V.Local.sFile.Declare
+	V.Local.bExists.Declare(Boolean,False)
+	V.Local.sText.Declare
+	V.Local.sSubject.Declare
+	V.Local.sBody.Declare
+	V.Local.sSQL.Declare
+	V.Local.iCnt.Declare(Long,0)
+	V.Local.iBody.Declare(Long,0)
+	V.Local.sPL.Declare
+	V.Local.sSeen.Declare
+	V.Local.sContact.Declare
+	V.Local.sCustEmail.Declare
+	V.Local.sSales.Declare
+	V.Local.sSalesSafe.Declare
+	V.Local.sSalesEmail.Declare
+	V.Local.sSalesName.Declare
+	V.Local.sCustPO.Declare
+	V.Local.sShipVia.Declare
+	V.Local.sTracking.Declare
+	V.Local.sLine.Declare
+	V.Local.sCustEmailU.Declare
+	V.Local.sSalesEmailU.Declare
+	V.Local.bHaveSales.Declare(Boolean,False)
+	V.Local.bHaveCust.Declare(Boolean,False)
+	V.Local.bSameEmail.Declare(Boolean,False)
+	V.Local.sSenderEmail.Declare
+	V.Local.sAttach.Declare
+
+	V.Global.sShipNotifyMsg.Set("Staged packing lists for load(s) are in process of shipping...")
+
+	F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"Shipment notification:",V.Global.sShipNotifyMsg)
+
+	'-- Template lives beside the 7546 scripts. Missing file queues no email.
+	F.Intrinsic.String.Build("{0}\GAB_7546_DefaultEmail.txt",V.Caller.GasDir,V.Local.sFile)
+	F.Intrinsic.File.Exists(V.Local.sFile,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,False)
+		F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"GAB_7546_DefaultEmail.txt was not found. No notification emails were queued.",V.Global.sShipNotifyMsg)
+		F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"Click OK to Exit and Refresh.",V.Global.sShipNotifyMsg)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+
+	F.Intrinsic.File.File2String(V.Local.sFile,V.Local.sText)
+
+	'-- Sender must have a User Security email or Courier cannot queue.
+	F.Global.Security.GetUserEmail(V.Caller.User,V.Local.sSenderEmail)
+	F.Intrinsic.String.Trim(V.Local.sSenderEmail,V.Local.sSenderEmail)
+	F.Intrinsic.Control.If(V.Local.sSenderEmail,=,"")
+		F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"The GS User does not have an email address. No notification emails were queued.",V.Global.sShipNotifyMsg)
+		F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"Click OK to Exit and Refresh.",V.Global.sShipNotifyMsg)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+
+	F.Intrinsic.Control.If(V.DataTable.dtloadship0.Exists,=,False)
+		F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"No packing lists were available for notification.",V.Global.sShipNotifyMsg)
+		F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"Click OK to Exit and Refresh.",V.Global.sShipNotifyMsg)
+		F.Intrinsic.Control.ExitSub
+	F.Intrinsic.Control.EndIf
+
+	'-- 6763 saves the packing list PDF once per notification run, then attaches that file.
+	F.Intrinsic.Control.CallSub(PrepareShipNotifyPdfDir)
+
+	F.Data.Dictionary.Create("dShipNotifySeen")
+	F.Data.Dictionary.SetDefaultReturn("dShipNotifySeen","")
+	F.Intrinsic.Control.If(V.DataTable.dtloadship0.RowCount,>,0)
+		F.Intrinsic.Control.For(V.Local.iCnt,0,V.DataTable.dtloadship0.RowCount--,1)
+			V.Local.sPL.Set(V.DataTable.dtloadship0(V.Local.iCnt).PACKING LIST!FieldValTrim)
+			F.Intrinsic.Control.If(V.Local.sPL,<>,"")
+				V.Local.sSeen.Set(V.Dictionary.dShipNotifySeen![V.Local.sPL])
+				F.Intrinsic.Control.If(V.Local.sSeen,=,"")
+					F.Data.Dictionary.AddItem("dShipNotifySeen",V.Local.sPL,"1",True)
+					V.Local.sContact.Set(V.DataTable.dtloadship0(V.Local.iCnt).CONTACT!FieldValTrim)
+					V.Local.sCustEmail.Set(V.DataTable.dtloadship0(V.Local.iCnt).CONTACT_EMAIL!FieldValTrim)
+					V.Local.sSales.Set(V.DataTable.dtloadship0(V.Local.iCnt).SALESPERSON!FieldValTrim)
+					V.Local.sCustPO.Set(V.DataTable.dtloadship0(V.Local.iCnt).CUSTOMER_PO!FieldValTrim)
+					V.Local.sShipVia.Set(V.DataTable.dtloadship0(V.Local.iCnt).SHIP_VIA_SHIP!FieldValTrim)
+					V.Local.sTracking.Set(V.DataTable.dtloadship0(V.Local.iCnt).TRACKING_NO!FieldValTrim)
+					V.Local.sSalesEmail.Set("")
+					V.Local.sSalesName.Set(V.Local.sSales)
+					V.Local.bHaveSales.Set(False)
+					V.Local.bHaveCust.Set(False)
+					V.Local.bSameEmail.Set(False)
+
+					'-- Salesperson email is not on the Load grid. Look it up by salesperson ID.
+					F.Intrinsic.Control.If(V.Local.sSales,<>,"")
+						V.Local.sSalesSafe.Set(V.Local.sSales.PSQLFriendly)
+						F.Intrinsic.String.Build("SELECT TOP 1 RTRIM(EMAIL) AS EMAIL, RTRIM(NAME) AS NAME FROM V_SALESPERSONS WHERE RTRIM(ID)='{0}'",V.Local.sSalesSafe,V.Local.sSQL)
+						F.Intrinsic.Control.If(V.DataTable.dtSalesEmail.Exists)
+							F.Data.DataTable.Close("dtSalesEmail")
+						F.Intrinsic.Control.EndIf
+						F.Data.DataTable.CreateFromSQL("dtSalesEmail","con",V.Local.sSQL,True)
+						F.Intrinsic.Control.If(V.DataTable.dtSalesEmail.RowCount,>,0)
+							V.Local.sSalesEmail.Set(V.DataTable.dtSalesEmail(0).EMAIL!FieldValTrim)
+							V.Local.sSalesName.Set(V.DataTable.dtSalesEmail(0).NAME!FieldValTrim)
+						F.Intrinsic.Control.EndIf
+						F.Data.DataTable.Close("dtSalesEmail")
+					F.Intrinsic.Control.EndIf
+
+					F.Intrinsic.Control.If(V.Local.sSalesEmail,<>,"")
+						V.Local.bHaveSales.Set(True)
+					F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.If(V.Local.sCustEmail,<>,"")
+						V.Local.bHaveCust.Set(True)
+					F.Intrinsic.Control.EndIf
+					F.Intrinsic.String.UCase(V.Local.sSalesEmail,V.Local.sSalesEmailU)
+					F.Intrinsic.String.UCase(V.Local.sCustEmail,V.Local.sCustEmailU)
+					F.Intrinsic.Control.If(V.Local.bHaveSales,=,True)
+						F.Intrinsic.Control.If(V.Local.bHaveCust,=,True)
+							F.Intrinsic.Control.If(V.Local.sSalesEmailU,=,V.Local.sCustEmailU)
+								V.Local.bSameEmail.Set(True)
+							F.Intrinsic.Control.EndIf
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+
+					'-- Fill 6763 wildcards from this Load row, then split subject and body.
+					V.Local.sText.Set("")
+					F.Intrinsic.File.File2String(V.Local.sFile,V.Local.sText)
+					F.Intrinsic.String.Replace(V.Local.sText,"%PACKINGLIST%",V.Local.sPL,V.Local.sText)
+					F.Intrinsic.String.Replace(V.Local.sText,"%CUSTOMERPO%",V.Local.sCustPO,V.Local.sText)
+					F.Intrinsic.String.Replace(V.Local.sText,"%CONTACTNAME%",V.Local.sContact,V.Local.sText)
+					F.Intrinsic.String.Replace(V.Local.sText,"%SHIPVIA%",V.Local.sShipVia,V.Local.sText)
+					F.Intrinsic.String.Replace(V.Local.sText,"%TRACKINGNUMBER%",V.Local.sTracking,V.Local.sText)
+					F.Intrinsic.String.Split(V.Local.sText,"*!*",V.Local.sText)
+					V.Local.sSubject.Set(V.Local.sText(0))
+					V.Local.sBody.Set("")
+					F.Intrinsic.Control.If(V.Local.sText.UBound,>,0)
+						F.Intrinsic.Control.For(V.Local.iBody,1,V.Local.sText.UBound,1)
+							F.Intrinsic.String.Concat(V.Local.sBody,V.Local.sText(V.Local.iBody),V.Local.sBody)
+						F.Intrinsic.Control.Next(V.Local.iBody)
+					F.Intrinsic.Control.EndIf
+
+					'-- Save this packing list as a PDF, then attach that file to each queued email.
+					V.Local.sAttach.Set("")
+					F.Intrinsic.Control.If(V.Local.bHaveSales,=,True)
+						F.Intrinsic.Control.CallSub(SaveShipNotifyPdf,"PCK_NO",V.Local.sPL)
+						V.Local.sAttach.Set(V.Global.sShipNotifyAttach)
+					F.Intrinsic.Control.Else
+						F.Intrinsic.Control.If(V.Local.bHaveCust,=,True)
+							F.Intrinsic.Control.CallSub(SaveShipNotifyPdf,"PCK_NO",V.Local.sPL)
+							V.Local.sAttach.Set(V.Global.sShipNotifyAttach)
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+
+					F.Intrinsic.Control.If(V.Local.bHaveSales,=,True)
+						F.Intrinsic.Control.CallSub(QueueShipNotifyEmail,"Subject",V.Local.sSubject,"Body",V.Local.sBody,"Email",V.Local.sSalesEmail,"Name",V.Local.sSalesName,"Attachment",V.Local.sAttach)
+					F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.If(V.Local.bHaveCust,=,True)
+						F.Intrinsic.Control.If(V.Local.bSameEmail,=,False)
+							F.Intrinsic.Control.CallSub(QueueShipNotifyEmail,"Subject",V.Local.sSubject,"Body",V.Local.sBody,"Email",V.Local.sCustEmail,"Name",V.Local.sContact,"Attachment",V.Local.sAttach)
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+
+					'-- List this packing list and whether the customer and salesperson emails were queued.
+					F.Intrinsic.String.Build("Packing list {0}",V.Local.sPL,V.Local.sLine)
+					F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,V.Local.sLine,V.Global.sShipNotifyMsg)
+					F.Intrinsic.Control.If(V.Local.bHaveCust,=,True)
+						F.Intrinsic.String.Build("Customer email: sent to {0}",V.Local.sCustEmail,V.Local.sLine)
+					F.Intrinsic.Control.Else
+						V.Local.sLine.Set("Customer email: not sent")
+					F.Intrinsic.Control.EndIf
+					F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,V.Local.sLine,V.Global.sShipNotifyMsg)
+					F.Intrinsic.Control.If(V.Local.bHaveSales,=,True)
+						F.Intrinsic.String.Build("Salesperson: sent to {0}",V.Local.sSalesEmail,V.Local.sLine)
+					F.Intrinsic.Control.Else
+						V.Local.sLine.Set("Salesperson: not sent")
+					F.Intrinsic.Control.EndIf
+					F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,V.Local.sLine,V.Global.sShipNotifyMsg)
+					F.Intrinsic.Control.If(V.Local.bHaveSales,=,True)
+						F.Intrinsic.Control.If(V.Global.bShipNotifyPdf,=,True)
+							V.Local.sLine.Set("Packing list PDF: attached")
+						F.Intrinsic.Control.Else
+							V.Local.sLine.Set("Packing list PDF: not attached")
+						F.Intrinsic.Control.EndIf
+						F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,V.Local.sLine,V.Global.sShipNotifyMsg)
+					F.Intrinsic.Control.Else
+						F.Intrinsic.Control.If(V.Local.bHaveCust,=,True)
+							F.Intrinsic.Control.If(V.Global.bShipNotifyPdf,=,True)
+								V.Local.sLine.Set("Packing list PDF: attached")
+							F.Intrinsic.Control.Else
+								V.Local.sLine.Set("Packing list PDF: not attached")
+							F.Intrinsic.Control.EndIf
+							F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,V.Local.sLine,V.Global.sShipNotifyMsg)
+						F.Intrinsic.Control.EndIf
+					F.Intrinsic.Control.EndIf
+				F.Intrinsic.Control.EndIf
+			F.Intrinsic.Control.EndIf
+		F.Intrinsic.Control.Next(V.Local.iCnt)
+	F.Intrinsic.Control.EndIf
+	F.Data.Dictionary.Close("dShipNotifySeen")
+
+	F.Intrinsic.String.Concat(V.Global.sShipNotifyMsg,V.Ambient.Newline,"Click OK to Exit and Refresh.",V.Global.sShipNotifyMsg)
+
+	F.Intrinsic.Control.Catch
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.EndTry
+Program.Sub.NotifyShipLoad.End
+
+Program.Sub.PrepareShipNotifyPdfDir.Start
+	'-- Create the 7546 folder that holds packing list PDFs for this notification run.
+	F.Intrinsic.Control.Try
+	V.Local.sError.Declare
+	V.Local.bExists.Declare(Boolean,False)
+
+	F.Intrinsic.String.Build("{0}\CUSTOM\7546",V.Caller.GlobalDir,V.Global.sShipNotifyPdfDir)
+	F.Intrinsic.File.DirExists(V.Global.sShipNotifyPdfDir,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,True)
+		F.Intrinsic.File.DeleteDir(V.Global.sShipNotifyPdfDir,True)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.File.CreateDir(V.Global.sShipNotifyPdfDir)
+	F.Intrinsic.UI.Sleep(8)
+
+	F.Intrinsic.Control.Catch
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.EndTry
+Program.Sub.PrepareShipNotifyPdfDir.End
+
+Program.Sub.SaveShipNotifyPdf.Start
+	'-- Fill BI_PACKING_LIST, then save report 000051 as Packing List_{n}.PDF the same way 6763 does.
+	F.Intrinsic.Control.Try
+	V.Local.sError.Declare
+	V.Local.sPL.Declare
+	V.Local.sTerm.Declare
+	V.Local.sSQL.Declare
+	V.Local.sLogo.Declare
+	V.Local.sRptID.Declare
+	V.Local.sPN.Declare
+	V.Local.sPV.Declare
+	V.Local.sSavePath.Declare
+	V.Local.sPdfName.Declare
+	V.Local.sPdfFolder.Declare
+	V.Local.sCwParam.Declare
+	V.Local.bExists.Declare(Boolean,False)
+
+	V.Global.sShipNotifyAttach.Set("")
+	V.Global.bShipNotifyPdf.Set(False)
+	F.Intrinsic.String.LPad(V.Args.PCK_NO,"0",7,V.Local.sPL)
+	V.Local.sTerm.Set(V.Caller.Terminal)
+	V.Local.sTerm.Set(V.Local.sTerm.PSQLFriendly)
+
+	'-- Packing list 000051 reads BI_PACKING_LIST for this terminal.
+	F.Intrinsic.String.Build("Delete From BI_PACKING_LIST Where Terminal = '{0}'",V.Local.sTerm,V.Local.sSQL)
+	F.ODBC.Connection!con.Execute(V.Local.sSQL)
+	F.Intrinsic.String.Concat("","!*!","","!*!!*!N!*!Y!*!N!*!Y!*!",V.Local.sPL,"!*!!*!!*!|~|CRYSTAL-OVERRIDE|~|",V.Local.sCwParam)
+	F.Global.General.CallWrapperSyncBio(910070,V.Local.sCwParam)
+
+	V.Local.sRptID.Set("000051")
+	F.Intrinsic.String.Build("SELECT TOP 1 RTRIM(RPTID) AS RPTID FROM BI_PACKING_LIST WHERE PCK_NO = '{0}' AND TERMINAL = '{1}'",V.Local.sPL,V.Local.sTerm,V.Local.sSQL)
+	F.Intrinsic.Control.If(V.DataTable.dtShipNotifyRpt.Exists)
+		F.Data.DataTable.Close("dtShipNotifyRpt")
+	F.Intrinsic.Control.EndIf
+	F.Data.DataTable.CreateFromSQL("dtShipNotifyRpt","con",V.Local.sSQL,True)
+	F.Intrinsic.Control.If(V.DataTable.dtShipNotifyRpt.RowCount,>,0)
+		F.Intrinsic.Control.If(V.DataTable.dtShipNotifyRpt(0).RPTID!FieldValTrim,<>,"")
+			V.Local.sRptID.Set(V.DataTable.dtShipNotifyRpt(0).RPTID!FieldValTrim)
+		F.Intrinsic.Control.EndIf
+	F.Intrinsic.Control.EndIf
+	F.Data.DataTable.Close("dtShipNotifyRpt")
+
+	'-- Company logo path is Report Options miscellaneous setting 401046.
+	V.Local.sLogo.Set("")
+	F.Intrinsic.String.Build("SELECT TOP 1 RTRIM(TEXT1) AS TEXT1 FROM V_OP_HEADER WHERE ID = '{0}'","401046",V.Local.sSQL)
+	F.Intrinsic.Control.If(V.DataTable.dtShipNotifyLogo.Exists)
+		F.Data.DataTable.Close("dtShipNotifyLogo")
+	F.Intrinsic.Control.EndIf
+	F.Data.DataTable.CreateFromSQL("dtShipNotifyLogo","con",V.Local.sSQL,True)
+	F.Intrinsic.Control.If(V.DataTable.dtShipNotifyLogo.RowCount,>,0)
+		V.Local.sLogo.Set(V.DataTable.dtShipNotifyLogo(0).TEXT1!FieldValTrim)
+	F.Intrinsic.Control.EndIf
+	F.Data.DataTable.Close("dtShipNotifyLogo")
+
+	F.Intrinsic.String.Split("Terminal*!*REPORTID*!*PCKNO*!*Logo","*!*",V.Local.sPN)
+	F.Intrinsic.String.Build("{0}*!*{1}*!*{2}*!*{3}",V.Caller.Terminal,V.Local.sRptID,"Y",V.Local.sLogo,V.Local.sPV)
+	F.Intrinsic.String.Split(V.Local.sPV,"*!*",V.Local.sPV)
+	F.Intrinsic.String.Build("Packing List_{0}.PDF",V.Local.sPL,V.Local.sPdfName)
+	F.Intrinsic.String.Build("{0}\{1}",V.Global.sShipNotifyPdfDir,V.Local.sPdfName,V.Local.sSavePath)
+	F.Global.BI.SaveReport("000051",1,V.Local.sPN,V.Local.sPV,V.Local.sSavePath)
+	F.Intrinsic.UI.Sleep(8)
+
+	F.Intrinsic.File.Exists(V.Local.sSavePath,V.Local.bExists)
+	F.Intrinsic.Control.If(V.Local.bExists,=,True)
+		F.Intrinsic.String.Build("{0}\",V.Global.sShipNotifyPdfDir,V.Local.sPdfFolder)
+		F.Intrinsic.String.Build("{0}*!*{1}",V.Local.sPdfName,V.Local.sPdfFolder,V.Global.sShipNotifyAttach)
+		V.Global.bShipNotifyPdf.Set(True)
+	F.Intrinsic.Control.EndIf
+
+	F.Intrinsic.Control.Catch
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.EndTry
+Program.Sub.SaveShipNotifyPdf.End
+
+Program.Sub.QueueShipNotifyEmail.Start
+	'-- Queue one Courier message using the 6763 sender, recipient, and packing list PDF attachment.
+	F.Intrinsic.Control.Try
+	V.Local.sError.Declare
+	V.Local.iUserID.Declare(Long)
+	V.Local.sSender.Declare
+	V.Local.sSenderEmail.Declare
+	V.Local.sSenderName.Declare
+	V.Local.sRecipient.Declare
+	V.Local.sToName.Declare
+	V.Local.sAttach.Declare
+
+	F.Global.Security.GetUserId(V.Caller.User,V.Caller.CompanyCode,V.Local.iUserID)
+	F.Global.Security.GetUserEmail(V.Caller.User,V.Local.sSenderEmail)
+	F.Global.Security.GetFullName(V.Caller.User,V.Caller.CompanyCode,V.Local.sSenderName)
+	F.Intrinsic.String.Concat(V.Local.sSenderEmail,"*!*",V.Local.sSenderName,V.Local.sSender)
+	V.Local.sToName.Set(V.Args.Name)
+	F.Intrinsic.String.Trim(V.Local.sToName,V.Local.sToName)
+	F.Intrinsic.Control.If(V.Local.sToName,=,"")
+		V.Local.sToName.Set(V.Args.Email)
+	F.Intrinsic.Control.EndIf
+	F.Intrinsic.String.Build("{0}*!*{1}",V.Local.sToName,V.Args.Email,V.Local.sRecipient)
+	V.Local.sAttach.Set(V.Args.Attachment)
+	F.Global.Messaging.QueueMessage(V.Caller.CompanyCode,V.Local.iUserID,"GAB_7546",V.Args.Subject,V.Local.sSender,V.Local.sRecipient,V.Args.Body,5,"",False,"","","","","","","",V.Local.sAttach,False,"")
+
+	F.Intrinsic.Control.Catch
+		F.Intrinsic.String.Build("Project: {0}{1}{1}Subroutine: {2}{1}Error Occurred {3} with description {4}{1}{1}GAB Version: {5}",V.Caller.ScriptFile,V.Ambient.Newline,V.Ambient.CurrentSubroutine,V.Ambient.ErrorNumber,V.Ambient.ErrorDescription,V.Ambient.GABVersion,V.Local.sError)
+		F.Intrinsic.UI.Msgbox(V.Local.sError)
+	F.Intrinsic.Control.EndTry
+Program.Sub.QueueShipNotifyEmail.End
+
 Program.Sub.Comments.Start
 ${$0$}$$}$$}$12:00:00 AM$}$False
 ${$5$}$2.0.0.0$}$2
-${$6$}$bstevens$}$20261217114802884$}$CursorSigned
-${$7$}$File Version:1.0.20261217194802.0
+${$6$}$bstevens$}$20261221131234437$}$CursorSigned
+${$7$}$File Version:1.0.20261221211234.0
 Program.Sub.Comments.End
